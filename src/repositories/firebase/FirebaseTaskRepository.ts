@@ -19,7 +19,6 @@ import type { Task } from '../../types';
 
 export class FirebaseTaskRepository implements ITaskRepository {
     async createTask(teamId: string, title: string, description: string, assignedTo: string[], createdBy: string): Promise<void> {
-        // Calculate the new order: max(order) + 1 for the team's 'todo' tasks
         const q = query(
             collection(db, 'tasks'),
             where('teamId', '==', teamId),

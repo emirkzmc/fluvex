@@ -28,7 +28,6 @@ const CreateTeamPage: React.FC = () => {
             setJoinCode(newTeam.joinCode);
             setCurrentTeam(newTeam);
         } catch (error) {
-            // Error handled by hook
         }
     };
 
@@ -41,7 +40,6 @@ const CreateTeamPage: React.FC = () => {
             <GeometricBackground />
             <Logo />
 
-            {/* Create Team Card */}
             <div className="relative bg-white rounded-lg shadow-2xl p-10 w-full max-w-md">
                 {!joinCode ? (
                     <>

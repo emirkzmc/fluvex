@@ -15,15 +15,12 @@ const RegisterPage: React.FC = () => {
         try {
             if (email && password && displayName) {
                 await signUp(email, password, displayName);
-                // User will be redirected to login after email verification
                 navigate('/login', { replace: true });
             } else {
                 console.error('All fields are required');
             }
         } catch (error) {
-            // Error is already handled in store with toast
             console.error('Registration failed:', error);
-            // Don't navigate on error
         }
     };
 
@@ -43,7 +40,6 @@ const RegisterPage: React.FC = () => {
             <GeometricBackground />
             <Logo />
 
-            {/* Register Card */}
             <div className="relative bg-white rounded-lg shadow-2xl p-10 w-full max-w-md">
                 <h1 className="text-3xl font-bold text-center mb-8 text-gray-800">Create Account</h1>
 

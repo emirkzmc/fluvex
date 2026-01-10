@@ -16,9 +16,6 @@ export class FirebaseTaskLockRepository implements ITaskLockRepository {
 
     async acquireLock(taskId: string, userId: string): Promise<boolean> {
         const lockRef = doc(db, this.collectionName, taskId);
-
-        // Transaction to ensure atomicity could be better, but for simplicity/performance in this scope:
-        // 1. Check if lock exists and is valid
         const lockSnap = await getDoc(lockRef);
 
         if (lockSnap.exists()) {
@@ -26,13 +23,11 @@ export class FirebaseTaskLockRepository implements ITaskLockRepository {
             const expiresAt = lockData.expiresAt?.toDate();
             const now = new Date();
 
-            // If lock exists, belongs to someone else, and hasn't expired -> Fail
             if (lockData.userId !== userId && expiresAt && expiresAt > now) {
                 return false;
             }
         }
 
-        // 2. Set/Overwrite lock
         const now = new Date();
         const expiresAt = new Date(now.getTime() + this.lockDurationMinutes * 60000);
 
@@ -52,7 +47,6 @@ export class FirebaseTaskLockRepository implements ITaskLockRepository {
 
         if (lockSnap.exists()) {
             const lockData = lockSnap.data();
-            // Only release if it belongs to the requesting user
             if (lockData.userId === userId) {
                 await deleteDoc(lockRef);
             }

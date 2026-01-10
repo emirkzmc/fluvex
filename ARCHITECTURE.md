@@ -32,71 +32,120 @@ Proje, endişelerin (concerns) ayrı katmanlara ayrıldığı, **Clean Architect
     *   Uygulama durumunu yönetir (örn. `tasks`, `currentTeam`, `user`).
     *   İş mantığını içerir (örn. Optimistik UI güncellemeleri).
     *   Veri kalıcılığı için Repository Katmanını çağırır.
-        *   *Örnek:* `useTaskStore.ts`, `useKanbanDragDrop.ts`
+        *   *Örnek:* `taskStore.ts`, `useKanbanDragDrop.ts`
 
-3.  **Repository Katmanı (Veri Erişimi):**
-    *   Harici veri kaynağı (Firebase) ile etkileşimi soyutlar.
-    *   Backend uygulamalarının kolayca değiştirilebilmesine (dependency inversion) olanak tanıyan **Arayüzler** (`IInterface`) tarafından tanımlanır.
+3.  **Servis Katmanı (İş Mantığı & Auth):**
+    *   Kimlik doğrulama, kullanıcı yönetimi gibi karmaşık iş mantığını ve dış API etkileşimlerini soyutlar.
+    *   Store'lar tarafından kullanılır.
+        *   *Örnek:* `authService.ts`, `userService.ts`, `teamJoinCodeService.ts`
+
+4.  **Repository Katmanı (Veri Erişimi):**
+    *   Harici veri kaynağı (Firebase Firestore) ile etkileşimi soyutlar.
+    *   Backend uygulamalarının kolayca değiştirilebilmesine olanak tanıyan **Arayüzler** (`IInterface`) tarafından tanımlanır.
     *   Veritabanı formatı ile uygulama domain modelleri arasındaki veri dönüşümlerini yönetir.
-        *   *Örnek:* `FirebaseTaskRepository.ts`, `ITaskRepository`'yi uygular.
+        *   *Örnek:* `FirebaseTaskRepository.ts`, `ITaskRepository`
 
-4.  **Domain (Tipler):**
+5.  **Domain (Tipler):**
     *   Uygulama genelinde paylaşılan temel veri yapılarını ve tiplerini tanımlar.
-        *   *Örnek:* `Task`, `User`, `Team` arayüzleri.
+        *   *Örnek:* `Task`, `User`, `Team` arayüzleri (`types/index.ts`)
 
 ### Veri Akışı Örneği: Bir Görevi Taşıma
 
 1.  **Kullanıcı Eylemi:** Kullanıcı `BoardPage` içinde bir görevi sürükler.
 2.  **Hook:** `useKanbanDragDrop` yeni sıralamayı hesaplar.
-3.  **Store (Optimistik):** `useTaskStore.updateTaskOrders` çağrılır. Değişikliği UI'da yansıtmak için yerel durumu *hemen* günceller.
-4.  **Repository:** `useTaskStore`, `FirebaseTaskRepository.updateTaskOrders` metodunu çağırır.
-5.  **Veritabanı:** Firebase, Firestore'daki belgeleri güncellemek için bir Batch Write (Toplu Yazma) işlemi yürütür.
-6.  **Geri Alma (Hata Durumunda):** Eğer Firestore işlemi başarısız olursa, Store hatayı yakalar ve yerel durumu eski haline getirir (Revert).
+3.  **Store (Optimistik):** `taskStore.updateTaskOrders` çağrılır. Değişikliği UI'da yansıtmak için yerel durumu *hemen* günceller.
+4.  **Repository:** `taskStore`, `FirebaseTaskRepository.updateTaskOrders` metodunu çağırır.
+5.  **Veritabanı:** Firebase, Firestore'daki belgeleri güncellemek için bir Batch Write işlemi yürütür.
+6.  **Geri Alma (Hata Durumunda):** Eğer Firestore işlemi başarısız olursa, Store hatayı yakalar ve yerel durumu eski haline getirir.
 
 ## 3. Dizin Yapısı
 
 ```
 src/
-├── components/                 # Yeniden kullanılabilir UI bileşenleri
-│   ├── kanban/                 # Kanban'a özgü bileşenler (Column, Card)
-│   ├── modals/                 # Modal diyalogları (CreateTask, Edit, vb.)
-│   ├── ui/                     # Genel UI öğeleri (Button, Input)
-│   ├── Sidebar.tsx             # Ana navigasyon
-│   └── TopBar.tsx              # Üst bilgi & arama
+├── assets/                         # Statik dosyalar
+│   └── react.svg
 │
-├── config/                     # Konfigürasyon dosyaları
-│   └── firebaseConfig.ts       # Firebase başlatma & anahtarlar
+├── components/                     # Yeniden kullanılabilir UI bileşenleri
+│   ├── backgrounds/                # Arka plan bileşenleri
+│   │   ├── GeometricBackground.tsx
+│   │   └── Logo.tsx
+│   ├── kanban/                     # Kanban'a özgü bileşenler
+│   │   ├── KanbanColumn.tsx
+│   │   └── TaskCard.tsx
+│   ├── modals/                     # Modal diyalogları
+│   │   ├── CreateTaskModal.tsx
+│   │   ├── ProfileEditModal.tsx
+│   │   └── TaskEditModal.tsx
+│   ├── AssigneeSelector.tsx
+│   ├── Button.tsx
+│   ├── Input.tsx
+│   ├── MemberCard.tsx
+│   ├── Sidebar.tsx
+│   └── TopBar.tsx
 │
-├── hooks/                      # Özel React Hook'ları
-│   ├── useKanbanDragDrop.ts    # İzole edilmiş karmaşık DnD mantığı
-│   ├── useTeamMembers.ts       # Üyeleri getirmek/önbelleğe almak için Hook
-│   └── useUserMap.ts           # Kullanıcı ID'lerini isimlere çözümlemek için Hook
+├── config/                         # Konfigürasyon dosyaları
+│   └── firebaseConfig.ts
 │
-├── pages/                      # Ana rota sayfaları
-│   ├── BoardPage.tsx           # Kanban panosu görünümü
-│   ├── LoginPage.tsx           # Giriş ekranı
-│   ├── RegisterPage.tsx        # Kayıt ekranı
-│   └── RepositoryPage.tsx      # Notlar/Depo görünümü
+├── hooks/                          # Özel React Hook'ları
+│   ├── useAuthForm.ts
+│   ├── useKanbanDragDrop.ts
+│   ├── useNoteForm.ts
+│   ├── useTaskForm.ts
+│   ├── useTeamMemberManagement.ts
+│   ├── useTeamMembers.ts
+│   ├── useTeamOperations.ts
+│   └── useUserMap.ts
 │
-├── repositories/               # Veri Erişim Katmanı (Data Access Layer)
-│   ├── firebase/               # Firebase implementasyonları
+├── pages/                          # Ana rota sayfaları
+│   ├── BoardPage.tsx
+│   ├── CreateTeamPage.tsx
+│   ├── JoinTeamPage.tsx
+│   ├── LoginPage.tsx
+│   ├── RegisterPage.tsx
+│   ├── RepositoryPage.tsx
+│   └── TeamsPage.tsx
+│
+├── repositories/                   # Veri Erişim Katmanı
+│   ├── firebase/                   # Firebase implementasyonları
+│   │   ├── FirebaseNoteRepository.ts
+│   │   ├── FirebaseTaskLockRepository.ts
 │   │   ├── FirebaseTaskRepository.ts
-│   │   └── FirebaseTaskLockRepository.ts
-│   └── interfaces/             # Soyut arayüzler (Sözleşmeler)
+│   │   ├── FirebaseTeamRepository.ts
+│   │   └── FirebaseUserRepository.ts
+│   └── interfaces/                 # Soyut arayüzler
+│       ├── INoteRepository.ts
+│       ├── ITaskLockRepository.ts
 │       ├── ITaskRepository.ts
-│       └── ITaskLockRepository.ts
+│       ├── ITeamRepositories.ts
+│       ├── ITeamRepository.ts
+│       └── IUserRepository.ts
 │
-├── stores/                     # Global Durum (Zustand)
-│   ├── authStore.ts            # Kullanıcı oturum durumu
-│   ├── taskStore.ts            # Görevler & Optimistik UI mantığı
-│   └── teamStore.ts            # İşbirlikçi takım durumu
+├── routes/                         # Yönlendirme
+│   └── ProtectedRoute.tsx
 │
-├── types/                      # TypeScript tanımları
-│   └── index.ts                # Paylaşılan arayüzler (Task, Team, User)
+├── services/                       # Servis Katmanı
+│   ├── authService.ts
+│   ├── teamJoinCodeService.ts
+│   └── userService.ts
 │
-├── App.tsx                     # Kök bileşen & Yönlendirme
-├── main.tsx                    # Giriş noktası
-└── index.css                   # Tailwind globalleri & fontlar
+├── stores/                         # Global Durum (Zustand)
+│   ├── authStore.ts
+│   ├── noteStore.ts
+│   ├── taskStore.ts
+│   └── teamStore.ts
+│
+├── types/                          # TypeScript tanımları
+│   └── index.ts
+│
+├── utils/                          # Yardımcı fonksiyonlar
+│   ├── DateConverter.ts
+│   ├── ErrorHandler.ts
+│   └── permissions.ts
+│
+├── App.css
+├── App.tsx
+├── index.css
+└── main.tsx
 ```
 
 ## 4. Temel Özelliklerin Uygulanışı
@@ -105,15 +154,15 @@ src/
 `taskStore.ts` içinde uygulanmıştır. Durum değiştiren bir eylem (örneğin `updateTaskOrders`) gerçekleştiğinde:
 1.  Hedef durum hesaplanır ve `set()` aracılığıyla uygulanır.
 2.  Asenkron veritabanı çağrısı yapılır.
-3.  Asenkron çağrı başarısız olursa, bir `onError` işleyicisi bir geri alma (veya yeniden getirme) işlemini tetikler ve kullanıcıyı bir toast bildirimi ile uyarır.
+3.  Asenkron çağrı başarısız olursa, bir `onError` işleyicisi bir geri alma işlemini tetikler ve kullanıcıyı bir toast bildirimi ile uyarır.
 
 ### Eşzamanlılık Kilidi (Concurrency Locking)
 `FirebaseTaskLockRepository` ve `TaskEditModal` aracılığıyla uygulanmıştır.
 *   **Kilitleme:** Firestore'da özel bir `task_locks` koleksiyonu kullanır.
-*   **TTL (Yaşam Süresi):** Bir kullanıcı aniden bağlantıyı keserse kilitlenmeleri önlemek için kilitler otomatik olarak sona erer (Repository/UI kontrollerinde mantık işlenir).
+*   **TTL (Yaşam Süresi):** Bir kullanıcı aniden bağlantıyı keserse kilitlenmeleri önlemek için kilitler otomatik olarak sona erer.
 
 ### Uygulanan SOLID Prensipleri
 *   **Single Responsibility (Tek Sorumluluk):** Mantık (Hook'lar), UI (Bileşenler) ve Veri (Repository'ler) ayrıştırılmıştır.
-*   **Open/Closed (Açık/Kapalı):** Mevcut mantığı değiştirmeden yeni repository'ler eklenebilir (örneğin, Supabase'e geçiş yalnızca yeni bir Repository sınıfı gerektirir).
-*   **Interface Segregation (Arayüz Ayrımı):** Tek bir dev veri servisi yerine küçük, spesifik arayüzler (`ITaskRepository`).
-*   **Dependency Inversion (Bağımlılığın Tersine Çevrilmesi):** Store'lar belirli sınıflara (`FirebaseTaskRepository`) değil, Arayüzlere (`ITaskRepository`) bağımlıdır.
+*   **Open/Closed (Açık/Kapalı):** Mevcut mantığı değiştirmeden yeni repository'ler eklenebilir.
+*   **Interface Segregation (Arayüz Ayrımı):** Tek bir dev veri servisi yerine küçük, spesifik arayüzler (`ITaskRepository`, `INoteRepository`, vb.).
+*   **Dependency Inversion (Bağımlılığın Tersine Çevrilmesi):** Store'lar belirli sınıflara değil, Arayüzlere bağımlıdır.

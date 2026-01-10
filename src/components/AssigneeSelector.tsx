@@ -24,7 +24,6 @@ const AssigneeSelector: React.FC<AssigneeSelectorProps> = ({ members, selectedId
                             className="w-4 h-4 text-gray-800 border-gray-300 rounded focus:ring-gray-500"
                         />
 
-                        {/* Avatar */}
                         <div className="w-8 h-8 rounded-full bg-gray-200 flex items-center justify-center overflow-hidden shrink-0">
                             {member.photoURL ? (
                                 <img src={member.photoURL} alt={member.displayName} className="w-full h-full object-cover" />
@@ -35,7 +34,6 @@ const AssigneeSelector: React.FC<AssigneeSelectorProps> = ({ members, selectedId
                             )}
                         </div>
 
-                        {/* Name */}
                         <span className="text-sm text-gray-700 font-medium">
                             {member.displayName || 'Unknown User'}
                         </span>

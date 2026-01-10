@@ -133,7 +133,6 @@ export const useTaskStore = create<TaskState>((set, get) => ({
     },
 
     updateTaskOrders: async (tasksToUpdate: { id: string; order: number; status: 'todo' | 'inProgress' | 'done' }[]) => {
-        // Optimistic update
         set(state => {
             const newTasks = state.tasks.map(t => {
                 const update = tasksToUpdate.find(u => u.id === t.id);
@@ -142,7 +141,6 @@ export const useTaskStore = create<TaskState>((set, get) => ({
                 }
                 return t;
             });
-            // Re-sort just to be sure locally, though UI might handle it via props
             newTasks.sort((a, b) => (a.order || 0) - (b.order || 0));
             return { tasks: newTasks };
         });

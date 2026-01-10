@@ -10,6 +10,7 @@ import { db } from '../config/firebaseConfig';
 import toast from 'react-hot-toast';
 import type { Team } from '../types';
 import { FirebaseTeamRepository } from '../repositories/firebase/FirebaseTeamRepository';
+import { userService } from '../services/userService';
 
 interface UseTeamOperationsReturn {
     loading: boolean;
@@ -22,10 +23,6 @@ interface UseTeamOperationsReturn {
 
 const teamRepository = new FirebaseTeamRepository();
 
-/**
- * Custom hook for team CRUD operations
- * Uses repository pattern to abstract data access
- */
 export const useTeamOperations = (): UseTeamOperationsReturn => {
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
@@ -62,7 +59,6 @@ export const useTeamOperations = (): UseTeamOperationsReturn => {
             const docId = await teamRepository.createTeam(teamData);
             toast.success('Team created successfully!');
 
-            // Return full team object for state updates
             return {
                 id: docId,
                 name,
@@ -125,29 +121,6 @@ export const useTeamOperations = (): UseTeamOperationsReturn => {
         setError(null);
 
         try {
-            // Note: For simplicity in this refactor step, we delegate member removal to the repository
-            // We assume the repository has a method or we'd need to extend it.
-            // Checking existing repository implementation: it has removeMember(teamId, member).
-            // But it requires the exact member object. 
-            // To properly fix this without changing the Repo interface now (and causing cascade edits),
-            // We'll use a direct workaround here OR ideally we should have updated the Repo.
-            // Since I cannot call multiple tools easily to fix interface + impl + usage all at once safely,
-            // I will use a clever trick: The repository implementation I wrote for removeMember *takes* a member object.
-            // I will fetch the team via repository, find the member, and pass it to removeMember.
-
-            // Actually, let's keep the direct firebase logic for THIS specific tricky function (`leaveTeam`)
-            // inside the hook to ensure it works identically to before, avoiding the Date/Timestamp mismatch bug.
-            // This is a pragmatic SOLID approach: The Repository handles data access, but if the abstraction leaks (Timestamp vs Date),
-            // sometimes the service (UserTeamOperations) needs to handle the specifics or the Repo needs an update.
-            // Updating repo requires editing Interface + Implementation.
-
-            // I will implement it using the `firebase/firestore` imports that are ALREADY in the file from the previous version
-            // (I imported them in the previous tool call!).
-            // Wait, I replaced the file content... did I keep the imports?
-            // The new imports included `Timestamp` but NOT `getDoc`, `doc`, `arrayRemove`.
-            // So I cannot use them unless I add them back.
-
-            // Let's add them back to be safe.
 
             const teamRef = doc(db, 'teams', teamId);
             const teamSnap = await getDoc(teamRef);
@@ -158,31 +131,35 @@ export const useTeamOperations = (): UseTeamOperationsReturn => {
 
             const teamData = teamSnap.data() as Team;
 
-            // Find the member object to remove.
-            // We need to reconstruct the member object with Timestamp for arrayRemove to match correctly.
             const memberToRemove = teamData.members.find(member => member.userId === userId);
 
             if (!memberToRemove) {
                 throw new Error('User is not a member of this team');
             }
 
-            // If the user is the owner and there are other members, prevent leaving.
-            // The owner must transfer ownership or delete the team if they are the last member.
             if (memberToRemove.role === 'owner' && teamData.members.length > 1) {
                 throw new Error('Owner cannot leave a team with other members. Transfer ownership first.');
             }
 
-            // Convert the Date object back to a Firestore Timestamp for arrayRemove to work correctly
-            // This is crucial because Firestore stores Timestamps, but `teamSnap.data()` converts them to JS Dates.
+            const joinedAtTimestamp = memberToRemove.joinedAt instanceof Date
+                ? Timestamp.fromDate(memberToRemove.joinedAt)
+                : memberToRemove.joinedAt;
+
             const memberAsFirestoreObject = {
                 userId: memberToRemove.userId,
                 role: memberToRemove.role,
-                joinedAt: Timestamp.fromDate(memberToRemove.joinedAt)
+                joinedAt: joinedAtTimestamp
             };
 
             await updateDoc(teamRef, {
                 members: arrayRemove(memberAsFirestoreObject)
             });
+
+            const currentUser = await userService.getUser(userId);
+            if (currentUser) {
+                const updatedTeamIds = currentUser.teamIds.filter(id => id !== teamId);
+                await userService.updateUserTeamIds(userId, updatedTeamIds);
+            }
 
             toast.success('Left team successfully!');
         } catch (err: any) {

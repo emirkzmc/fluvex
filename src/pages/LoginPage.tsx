@@ -21,7 +21,6 @@ const LoginPage: React.FC = () => {
         }
     };
 
-    // Subscribe to teams when user logs in
     useEffect(() => {
         if (user && !loading) {
             const unsubscribe = subscribeToTeams(user.uid);
@@ -29,11 +28,8 @@ const LoginPage: React.FC = () => {
         }
     }, [user, loading, subscribeToTeams]);
 
-    // Navigate based on team status after login
-    // Wait for teams to be loaded (null means not loaded yet, [] means loaded but no teams)
     useEffect(() => {
         if (user && !loading && teams !== null) {
-            // Small delay to ensure state is fully updated
             const timer = setTimeout(() => {
                 if (teams.length > 0) {
                     navigate('/board', { replace: true });

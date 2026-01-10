@@ -36,7 +36,6 @@ const BoardPage: React.FC = () => {
         updateTaskOrders
     });
 
-    // Derive all unique user IDs for fetching
     const userIds = React.useMemo(() => {
         const ids = new Set<string>();
         tasks.forEach((t: Task) => {
@@ -62,7 +61,6 @@ const BoardPage: React.FC = () => {
         return unsubscribeTasks;
     }, [currentTeam, subscribeToTasks]);
 
-    // Create task number mapping (sorted by creation date)
     const taskNumberMap = React.useMemo(() => {
         const sortedTasks = [...tasks].sort((a, b) =>
             new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime()

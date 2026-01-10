@@ -9,8 +9,8 @@ interface MemberCardProps {
         photoURL?: string | null;
     };
     role: TeamRole;
-    isOwner?: boolean;  // Is the current user the team owner
-    isCurrentUser?: boolean; // Is this card for the current user
+    isOwner?: boolean; 
+    isCurrentUser?: boolean; 
     onRoleChange?: (newRole: 'admin' | 'member') => void;
 }
 
@@ -41,7 +41,6 @@ const MemberCard: React.FC<MemberCardProps> = ({ member, role, isOwner = false, 
     return (
         <div className={`bg-white border rounded-lg p-4 flex items-center gap-4 hover:shadow-md transition-shadow ${isCurrentUser ? 'border-blue-500 border-2 bg-blue-50' : 'border-black'
             }`}>
-            {/* Profile Picture */}
             <div className="w-16 h-16 rounded-full bg-gray-300 shrink-0 overflow-hidden">
                 {member.photoURL ? (
                     <img src={member.photoURL} alt={member.displayName} className="w-full h-full object-cover" />
@@ -52,7 +51,6 @@ const MemberCard: React.FC<MemberCardProps> = ({ member, role, isOwner = false, 
                 ) : null}
             </div>
 
-            {/* Member Info */}
             <div className="flex-1 min-w-0">
                 <h3 className="text-base font-semibold text-gray-900 truncate">
                     {member.displayName}
@@ -62,7 +60,6 @@ const MemberCard: React.FC<MemberCardProps> = ({ member, role, isOwner = false, 
                 </p>
             </div>
 
-            {/* Role Tag with Dropdown */}
             <div className="shrink-0 relative">
                 <button
                     onClick={() => canChangeRole && setShowRoleMenu(!showRoleMenu)}
@@ -73,7 +70,6 @@ const MemberCard: React.FC<MemberCardProps> = ({ member, role, isOwner = false, 
                     {canChangeRole && <span className="ml-1">▼</span>}
                 </button>
 
-                {/* Dropdown Menu */}
                 {showRoleMenu && canChangeRole && (
                     <div className="absolute right-0 mt-2 w-32 bg-white border-2 border-black rounded-lg shadow-lg z-10">
                         <button

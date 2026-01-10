@@ -22,7 +22,6 @@ export const useTeamMembers = () => {
                     try {
                         return await userService.getUser(member.userId);
                     } catch {
-                        // Fallback user object if fetch fails
                         return {
                             id: member.userId,
                             displayName: `User ${member.userId.slice(0, 4)}`,

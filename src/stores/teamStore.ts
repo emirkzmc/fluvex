@@ -32,6 +32,9 @@ export const useTeamStore = create<TeamState>((set) => ({
                     const updatedCurrentTeam = teams.find(t => t.id === currentState.currentTeam?.id);
                     if (updatedCurrentTeam) {
                         set({ currentTeam: updatedCurrentTeam });
+                    } else {
+                        set({ currentTeam: null });
+                        localStorage.removeItem('lastSelectedTeamId');
                     }
                 }
 

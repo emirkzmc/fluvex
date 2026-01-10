@@ -34,7 +34,6 @@ const TeamsPage: React.FC = () => {
         try {
             await leaveTeam(currentTeam.id, user.uid);
         } catch (error) {
-            // Error handled by hook
         }
     };
 
@@ -44,11 +43,9 @@ const TeamsPage: React.FC = () => {
         try {
             await changeMemberRole(currentTeam.id, userId, newRole);
         } catch (error) {
-            // Error handled by hook
         }
     };
 
-    // Check if current user is owner
     const isCurrentUserOwner = currentTeam?.ownerId === user?.uid;
 
     return (
@@ -77,7 +74,6 @@ const TeamsPage: React.FC = () => {
                         </div>
                     ) : (
                         <>
-                            {/* Header */}
                             <div className="flex items-center gap-4 mb-8">
                                 <h1 className="text-3xl font-bold text-gray-900">
                                     {currentTeam.name} - Members -
@@ -106,7 +102,6 @@ const TeamsPage: React.FC = () => {
                                 </div>
                             </div>
 
-                            {/* Members Grid */}
                             {membersLoading ? (
                                 <div className="flex items-center justify-center h-64">
                                     <p className="text-gray-500">Loading members...</p>
@@ -118,7 +113,6 @@ const TeamsPage: React.FC = () => {
                             ) : (
                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                     {members.map((member) => {
-                                        // Find member's role from team.members array
                                         const teamMember = currentTeam.members.find(m => m.userId === member.id);
                                         const role = teamMember?.role || 'member';
 

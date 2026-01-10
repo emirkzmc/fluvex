@@ -52,7 +52,6 @@ export const useKanbanDragDrop = ({ tasks, currentTeamId, updateTaskOrders }: Us
             return;
         }
 
-        // Determine destination status
         let newStatus: 'todo' | 'inProgress' | 'done' = activeTask.status;
         const isOverColumn = ['todo', 'inProgress', 'done'].includes(overId);
 
@@ -65,7 +64,6 @@ export const useKanbanDragDrop = ({ tasks, currentTeamId, updateTaskOrders }: Us
             }
         }
 
-        // Helper to get tasks sorted by order for a status
         const getSortedTasks = (status: string) => {
             return tasks
                 .filter(t => t.status === status)
@@ -74,7 +72,6 @@ export const useKanbanDragDrop = ({ tasks, currentTeamId, updateTaskOrders }: Us
 
         let tasksToUpdate: { id: string; order: number; status: 'todo' | 'inProgress' | 'done' }[] = [];
 
-        // Scenario 1: Reordering in same column
         if (activeTask.status === newStatus) {
             if (activeId === overId) {
                 setActiveTask(null);
@@ -84,14 +81,13 @@ export const useKanbanDragDrop = ({ tasks, currentTeamId, updateTaskOrders }: Us
             const currentColumnTasks = getSortedTasks(activeTask.status);
             const oldIndex = currentColumnTasks.findIndex(t => t.id === activeId);
             const newIndex = isOverColumn
-                ? currentColumnTasks.length // dropped on column container -> end
+                ? currentColumnTasks.length 
                 : currentColumnTasks.findIndex(t => t.id === overId);
 
             if (oldIndex !== newIndex && oldIndex !== -1 && newIndex !== -1) {
                 const reorderedTasks = arrayMove(currentColumnTasks, oldIndex, newIndex);
-                // Assign new orders
                 reorderedTasks.forEach((t, index) => {
-                    if (t.order !== index || t.id === activeId) { // Optimized check
+                    if (t.order !== index || t.id === activeId) {
                         tasksToUpdate.push({
                             id: t.id,
                             order: index,
@@ -101,16 +97,12 @@ export const useKanbanDragDrop = ({ tasks, currentTeamId, updateTaskOrders }: Us
                 });
             }
         }
-        // Scenario 2: Moving to different column
         else {
             const sourceColumnTasks = getSortedTasks(activeTask.status);
             const destColumnTasks = getSortedTasks(newStatus);
-
-            // Remove from source
             const filteredSource = sourceColumnTasks.filter(t => t.id !== activeId);
 
-            // Add to dest
-            let insertIndex = destColumnTasks.length; // Default to end
+            let insertIndex = destColumnTasks.length; 
             if (!isOverColumn) {
                 const overIndex = destColumnTasks.findIndex(t => t.id === overId);
                 if (overIndex !== -1) {
@@ -118,23 +110,19 @@ export const useKanbanDragDrop = ({ tasks, currentTeamId, updateTaskOrders }: Us
                 }
             }
 
-            // Insert active task into destination
             const newDestTasks = [
                 ...destColumnTasks.slice(0, insertIndex),
                 { ...activeTask, status: newStatus },
                 ...destColumnTasks.slice(insertIndex)
             ];
 
-            // Update orders for Source Column (fill gaps)
             filteredSource.forEach((t, index) => {
                 if (t.order !== index) {
                     tasksToUpdate.push({ id: t.id, order: index, status: t.status });
                 }
             });
 
-            // Update orders for Destination Column
             newDestTasks.forEach((t, index) => {
-                // Determine if this task needs update (is the active task OR order changed)
                 if (t.id === activeId || t.order !== index) {
                     tasksToUpdate.push({ id: t.id, order: index, status: newStatus });
                 }

@@ -3,7 +3,7 @@ import { useNoteStore } from '../stores/noteStore';
 import type { Note } from '../stores/noteStore';
 
 interface UseNoteFormReturn {
-    // Form state
+
     title: string;
     content: string;
     selectedNote: Note | null;
@@ -11,7 +11,6 @@ interface UseNoteFormReturn {
     isEditModalOpen: boolean;
     loading: boolean;
 
-    // Form actions
     setTitle: (title: string) => void;
     setContent: (content: string) => void;
     handleCreateNote: () => void;
@@ -20,10 +19,7 @@ interface UseNoteFormReturn {
     handleCloseModal: () => void;
 }
 
-/**
- * Custom hook to manage note form state and operations
- * Extracts business logic from RepositoryPage to follow SRP
- */
+
 export const useNoteForm = (): UseNoteFormReturn => {
     const { createNote, updateNote, loading } = useNoteStore();
     const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);

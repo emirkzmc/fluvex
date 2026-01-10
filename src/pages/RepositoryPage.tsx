@@ -41,7 +41,6 @@ const RepositoryPage: React.FC = () => {
         return unsubscribeNotes;
     }, [currentTeam, subscribeToNotes]);
 
-    // Derive all unique user IDs for fetching
     const userIds = React.useMemo(() => {
         const ids = new Set<string>();
         notes?.forEach(note => ids.add(note.createdBy));
@@ -94,7 +93,6 @@ const RepositoryPage: React.FC = () => {
                                                 key={note.id}
                                                 className="bg-white rounded-lg border-2 border-black h-[280px] flex flex-col hover:shadow-md transition-shadow"
                                             >
-                                                {/* Header: Title + Edit Icon */}
                                                 <div className="flex justify-between items-start p-4 pb-2">
                                                     <h3 className="text-lg font-semibold text-gray-900 flex-1">
                                                         {note.title}
@@ -108,14 +106,12 @@ const RepositoryPage: React.FC = () => {
                                                     </button>
                                                 </div>
 
-                                                {/* Content: Scrollable */}
                                                 <div className="flex-1 p-4 overflow-y-auto overflow-x-hidden">
                                                     <p className="text-sm text-gray-600 whitespace-pre-wrap wrap-break-word">
                                                         {note.content}
                                                     </p>
                                                 </div>
 
-                                                {/* Footer: Date + User */}
                                                 <div className="flex justify-between items-center p-4 pt-2 ">
                                                     <span className="text-xs text-gray-500">
                                                         {formattedDate}
@@ -137,7 +133,6 @@ const RepositoryPage: React.FC = () => {
                 </main>
             </div>
 
-            {/* Create/Edit Modal */}
             {(isCreateModalOpen || isEditModalOpen) && (
                 <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
                     <div className="bg-white rounded-lg shadow-xl w-full max-w-2xl p-6 m-4 max-h-[90vh] overflow-y-auto">

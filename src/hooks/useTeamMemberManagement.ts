@@ -15,11 +15,6 @@ interface UseTeamMemberManagementReturn {
 const teamRepository = new FirebaseTeamRepository();
 const userRepository = new FirebaseUserRepository();
 
-/**
- * Custom hook for team member management operations
- * Uses repository pattern to abstract data access
- * Follows SRP by focusing only on member management
- */
 export const useTeamMemberManagement = (): UseTeamMemberManagementReturn => {
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
@@ -29,14 +24,12 @@ export const useTeamMemberManagement = (): UseTeamMemberManagementReturn => {
         setError(null);
 
         try {
-            // Use UserRepository instead of direct Firestore query
             const user = await userRepository.findByEmail(email);
 
             if (!user) {
                 throw new Error('User not found with this email');
             }
 
-            // Check if already a member
             const team = await teamRepository.getTeam(teamId);
             if (!team) {
                 throw new Error('Team not found');
@@ -50,7 +43,7 @@ export const useTeamMemberManagement = (): UseTeamMemberManagementReturn => {
             const newMember: TeamMember = {
                 userId: user.id,
                 role: 'member',
-                joinedAt: new Date() // Type-safe: TeamMember expects Date
+                joinedAt: new Date()
             };
 
             await teamRepository.addMember(teamId, newMember);

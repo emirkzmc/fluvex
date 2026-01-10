@@ -24,7 +24,6 @@ const JoinTeamPage: React.FC = () => {
             setCurrentTeam(joinedTeam);
             navigate('/board');
         } catch (error) {
-            // Error handled by hook
         }
     };
 
@@ -32,7 +31,6 @@ const JoinTeamPage: React.FC = () => {
         <div className="min-h-screen bg-gray-100 relative overflow-hidden flex items-center justify-center">
             <GeometricBackground />
 
-            {/* Join Team Card */}
             <div className="relative bg-white rounded-lg shadow-2xl p-10 w-full max-w-md">
                 <h1 className="text-3xl font-bold text-center mb-8 text-gray-800">Join The Team</h1>
 
