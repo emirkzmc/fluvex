@@ -79,7 +79,7 @@ const CreateTeamPage: React.FC = () => {
 
                         <p className="text-center text-sm text-gray-600 mt-6">
                             <Link to="/board" className="text-gray-800 font-semibold hover:underline">
-                                Şimdilik atla →
+                                Skip for now →
                             </Link>
                         </p>
                     </>

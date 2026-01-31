@@ -25,6 +25,7 @@ export class FirebaseTeamRepository implements ITeamRepository {
                 ...m,
                 joinedAt: m.joinedAt instanceof Date ? DateConverter.toFirestore(m.joinedAt) : m.joinedAt
             })),
+            memberIds: teamData.members?.map((m: any) => m.userId) || [],
             createdAt: teamData.createdAt instanceof Date ? DateConverter.toFirestore(teamData.createdAt) : teamData.createdAt
         };
 
@@ -97,7 +98,8 @@ export class FirebaseTeamRepository implements ITeamRepository {
             joinedAt: member.joinedAt instanceof Date ? DateConverter.toFirestore(member.joinedAt) : member.joinedAt
         };
         await updateDoc(teamRef, {
-            members: arrayUnion(firestoreMember)
+            members: arrayUnion(firestoreMember),
+            memberIds: arrayUnion(member.userId)
         });
     }
 
@@ -120,7 +122,8 @@ export class FirebaseTeamRepository implements ITeamRepository {
         };
 
         await updateDoc(teamRef, {
-            members: arrayRemove(firestoreMember)
+            members: arrayRemove(firestoreMember),
+            memberIds: arrayRemove(userId)
         });
     }
 
@@ -149,7 +152,10 @@ export class FirebaseTeamRepository implements ITeamRepository {
     }
 
     subscribeToTeams(userId: string, callback: (teams: Team[]) => void, onError: (error: Error) => void): () => void {
-        const q = query(collection(db, 'teams'));
+        const q = query(
+            collection(db, 'teams'),
+            where('memberIds', 'array-contains', userId)
+        );
 
         return onSnapshot(q, (snapshot) => {
             const teams: Team[] = snapshot.docs
@@ -168,8 +174,7 @@ export class FirebaseTeamRepository implements ITeamRepository {
                         })) || [],
                         createdAt: DateConverter.toDate(data.createdAt)
                     } as Team;
-                })
-                .filter(team => team.members.some(m => m.userId === userId));
+                });
 
             callback(teams);
         }, onError);
