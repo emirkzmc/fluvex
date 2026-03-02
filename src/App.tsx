@@ -38,27 +38,27 @@ function App() {
                 <Route path="/register" element={<RegisterPage />} />
                 <Route
                     path="/board"
-                    element={user ? <BoardPage /> : <Navigate to="/login" replace />}
+                    element={user?.emailVerified ? <BoardPage /> : <Navigate to="/login" replace />}
                 />
                 <Route
                     path="/repository"
-                    element={user ? <RepositoryPage /> : <Navigate to="/login" replace />}
+                    element={user?.emailVerified ? <RepositoryPage /> : <Navigate to="/login" replace />}
                 />
                 <Route
                     path="/teams"
-                    element={user ? <TeamsPage /> : <Navigate to="/login" replace />}
+                    element={user?.emailVerified ? <TeamsPage /> : <Navigate to="/login" replace />}
                 />
                 <Route
                     path="/create-team"
-                    element={user ? <CreateTeamPage /> : <Navigate to="/login" replace />}
+                    element={user?.emailVerified ? <CreateTeamPage /> : <Navigate to="/login" replace />}
                 />
                 <Route
                     path="/join-team"
-                    element={user ? <JoinTeamPage /> : <Navigate to="/login" replace />}
+                    element={user?.emailVerified ? <JoinTeamPage /> : <Navigate to="/login" replace />}
                 />
                 <Route
                     path="/"
-                    element={<Navigate to={user ? "/board" : "/login"} replace />}
+                    element={<Navigate to={user?.emailVerified ? "/board" : "/login"} replace />}
                 />
             </Routes>
         </Router>

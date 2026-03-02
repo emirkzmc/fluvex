@@ -7,6 +7,7 @@ import { useTeamMembers } from '../../hooks/useTeamMembers';
 import Button from '../Button';
 import Input from '../Input';
 import AssigneeSelector from '../AssigneeSelector';
+import ConfirmDialog from './ConfirmDialog';
 import type { Task } from '../../types';
 
 interface TaskEditModalProps {
@@ -20,14 +21,13 @@ const TaskEditModal: React.FC<TaskEditModalProps> = ({ isOpen, onClose, task, on
     const { currentTeam } = useTeamStore();
     const { updateTask, assignTask, deleteTask, loading, lockTask, unlockTask, checkLock } = useTaskStore();
     const { user } = useAuthStore();
-    const { members } = useTeamMembers(); // Use new hook
+    const { members } = useTeamMembers();
 
     const [title, setTitle] = useState('');
     const [description, setDescription] = useState('');
     const [assignedTo, setAssignedTo] = useState<string[]>([]);
-
-    // Lock state
     const [isLocked, setIsLocked] = useState(false);
+    const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
 
     useEffect(() => {
         let mounted = true;
@@ -35,35 +35,21 @@ const TaskEditModal: React.FC<TaskEditModalProps> = ({ isOpen, onClose, task, on
         const acquireLock = async () => {
             if (!task || !user || !isOpen) return;
 
-            // 1. Check if already locked by someone else
             const existingLock = await checkLock(task.id);
             if (existingLock && existingLock.userId !== user.uid && new Date(existingLock.expiresAt) > new Date()) {
-                if (mounted) {
-                    setIsLocked(true);
-                }
+                if (mounted) setIsLocked(true);
                 return;
             }
 
-            // 2. Try to acquire lock
             const success = await lockTask(task.id, user.uid);
-            if (mounted) {
-                if (!success) {
-                    setIsLocked(true);
-                } else {
-                    setIsLocked(false);
-                }
-            }
+            if (mounted) setIsLocked(!success);
         };
 
-        if (isOpen && task) {
-            acquireLock();
-        }
+        if (isOpen && task) acquireLock();
 
         return () => {
             mounted = false;
-            if (task && user && !isLocked) {
-                unlockTask(task.id, user.uid);
-            }
+            if (task && user && !isLocked) unlockTask(task.id, user.uid);
         };
     }, [isOpen, task, user, members]);
 
@@ -77,26 +63,19 @@ const TaskEditModal: React.FC<TaskEditModalProps> = ({ isOpen, onClose, task, on
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
-
         if (!task || !title.trim()) return;
 
         try {
             await updateTask(task.id, title.trim(), description.trim() || undefined);
 
-            // Update assignment if changed
             const currentAssigned = task.assignedTo || [];
             const assignedChanged =
                 assignedTo.length !== currentAssigned.length ||
                 assignedTo.some(id => !currentAssigned.includes(id));
 
-            if (assignedChanged) {
-                await assignTask(task.id, assignedTo);
-            }
+            if (assignedChanged) await assignTask(task.id, assignedTo);
 
-            // Release lock before closing
-            if (user) {
-                await unlockTask(task.id, user.uid);
-            }
+            if (user) await unlockTask(task.id, user.uid);
             onClose();
         } catch (error) {
             // Error handled by store
@@ -106,17 +85,10 @@ const TaskEditModal: React.FC<TaskEditModalProps> = ({ isOpen, onClose, task, on
     const handleDelete = async () => {
         if (!task || !currentTeam) return;
 
-        if (!window.confirm('Are you sure you want to delete this task?')) {
-            return;
-        }
-
         try {
             await deleteTask(currentTeam.id, task.id);
-
-            // Release lock
-            if (user) {
-                await unlockTask(task.id, user.uid);
-            }
+            if (user) await unlockTask(task.id, user.uid);
+            setShowDeleteConfirm(false);
             onClose();
             if (onDelete) onDelete();
         } catch (error) {
@@ -135,7 +107,7 @@ const TaskEditModal: React.FC<TaskEditModalProps> = ({ isOpen, onClose, task, on
     if (!isOpen || !task) return null;
 
     return (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+        <div className="fixed inset-0 backdrop-blur-sm bg-opacity-50 flex items-center justify-center z-50">
             <div className="bg-white rounded-lg shadow-xl w-full max-w-md p-6 m-4">
                 <h2 className="text-2xl font-bold text-gray-800 mb-4">Edit Task</h2>
 
@@ -189,19 +161,8 @@ const TaskEditModal: React.FC<TaskEditModalProps> = ({ isOpen, onClose, task, on
                         <Button
                             type="button"
                             variant="secondary"
-                            onClick={handleDelete}
-                            disabled={loading}
-                            className="flex-1 bg-red-50 border-red-300 text-red-700 hover:bg-red-100"
-                        >
-                            Delete
-                        </Button>
-                        <Button
-                            type="button"
-                            variant="secondary"
                             onClick={() => {
-                                if (task && user && !isLocked) {
-                                    unlockTask(task.id, user.uid);
-                                }
+                                if (task && user && !isLocked) unlockTask(task.id, user.uid);
                                 onClose();
                             }}
                             disabled={loading}
@@ -209,6 +170,16 @@ const TaskEditModal: React.FC<TaskEditModalProps> = ({ isOpen, onClose, task, on
                         >
                             Cancel
                         </Button>
+                        <Button
+                            type="button"
+                            variant="secondary"
+                            onClick={() => setShowDeleteConfirm(true)}
+                            disabled={loading || isLocked}
+                            className="flex-1 bg-red-50 border-red-300 text-red-700 hover:bg-red-100"
+                        >
+                            Delete
+                        </Button>
+
                         <Button
                             type="submit"
                             disabled={loading || !title.trim() || isLocked}
@@ -219,9 +190,19 @@ const TaskEditModal: React.FC<TaskEditModalProps> = ({ isOpen, onClose, task, on
                     </div>
                 </form>
             </div>
+
+            <ConfirmDialog
+                isOpen={showDeleteConfirm}
+                title="Are you sure?"
+                message="Are you sure you want to delete this task? This action cannot be undone."
+                confirmLabel="Yes, Delete"
+                cancelLabel="Cancel"
+                loading={loading}
+                onConfirm={handleDelete}
+                onCancel={() => setShowDeleteConfirm(false)}
+            />
         </div>
     );
 };
 
 export default TaskEditModal;
-

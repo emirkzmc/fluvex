@@ -10,6 +10,7 @@ interface UseNoteFormReturn {
     isCreateModalOpen: boolean;
     isEditModalOpen: boolean;
     loading: boolean;
+    deleteNoteCandidate: Note | null;
 
     setTitle: (title: string) => void;
     setContent: (content: string) => void;
@@ -17,14 +18,18 @@ interface UseNoteFormReturn {
     handleEditNote: (note: Note) => void;
     handleSaveNote: (e: React.FormEvent, currentTeamId: string, userId: string) => Promise<void>;
     handleCloseModal: () => void;
+    handleDeleteNote: (note: Note) => void;
+    confirmDelete: () => Promise<void>;
+    cancelDelete: () => void;
 }
 
 
 export const useNoteForm = (): UseNoteFormReturn => {
-    const { createNote, updateNote, loading } = useNoteStore();
+    const { createNote, updateNote, deleteNote, loading } = useNoteStore();
     const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
     const [isEditModalOpen, setIsEditModalOpen] = useState(false);
     const [selectedNote, setSelectedNote] = useState<Note | null>(null);
+    const [deleteNoteCandidate, setDeleteNoteCandidate] = useState<Note | null>(null);
     const [title, setTitle] = useState('');
     const [content, setContent] = useState('');
 
@@ -71,6 +76,25 @@ export const useNoteForm = (): UseNoteFormReturn => {
         setSelectedNote(null);
     };
 
+    const handleDeleteNote = (note: Note) => {
+        setDeleteNoteCandidate(note);
+    };
+
+    const confirmDelete = async () => {
+        if (!deleteNoteCandidate) return;
+        try {
+            await deleteNote(deleteNoteCandidate.id);
+        } catch (error) {
+            // Error handled by store
+        } finally {
+            setDeleteNoteCandidate(null);
+        }
+    };
+
+    const cancelDelete = () => {
+        setDeleteNoteCandidate(null);
+    };
+
     return {
         title,
         content,
@@ -78,11 +102,15 @@ export const useNoteForm = (): UseNoteFormReturn => {
         isCreateModalOpen,
         isEditModalOpen,
         loading,
+        deleteNoteCandidate,
         setTitle,
         setContent,
         handleCreateNote,
         handleEditNote,
         handleSaveNote,
         handleCloseModal,
+        handleDeleteNote,
+        confirmDelete,
+        cancelDelete,
     };
 };

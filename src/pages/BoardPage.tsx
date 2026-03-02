@@ -13,6 +13,7 @@ import Sidebar from '../components/Sidebar';
 import TopBar from '../components/TopBar';
 import KanbanColumn from '../components/kanban/KanbanColumn';
 import TaskCard from '../components/kanban/TaskCard';
+import LoadingSpinner from '../components/LoadingSpinner';
 import CreateTaskModal from '../components/modals/CreateTaskModal';
 import TaskEditModal from '../components/modals/TaskEditModal';
 import type { Task } from '../types';
@@ -95,9 +96,7 @@ const BoardPage: React.FC = () => {
 
                 <main className="flex-1 p-8 overflow-y-auto">
                     {teams === null ? (
-                        <div className="flex items-center justify-center h-full">
-                            <div className="w-8 h-8 border-4 border-gray-300 border-t-gray-800 rounded-full animate-spin"></div>
-                        </div>
+                        <LoadingSpinner className="h-full" />
                     ) : !currentTeam ? (
                         <div className="flex items-center justify-center h-full">
                             <p className="text-gray-500 text-lg">

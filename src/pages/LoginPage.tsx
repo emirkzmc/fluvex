@@ -22,14 +22,14 @@ const LoginPage: React.FC = () => {
     };
 
     useEffect(() => {
-        if (user && !loading) {
+        if (user?.emailVerified && !loading) {
             const unsubscribe = subscribeToTeams(user.uid);
             return () => unsubscribe();
         }
     }, [user, loading, subscribeToTeams]);
 
     useEffect(() => {
-        if (user && !loading && teams !== null) {
+        if (user?.emailVerified && !loading && teams !== null) {
             const timer = setTimeout(() => {
                 if (teams.length > 0) {
                     navigate('/board', { replace: true });
@@ -37,7 +37,7 @@ const LoginPage: React.FC = () => {
                     navigate('/join-team', { replace: true });
                 }
             }, 200);
-            
+
             return () => clearTimeout(timer);
         }
     }, [user, loading, teams, navigate]);

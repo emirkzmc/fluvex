@@ -12,7 +12,7 @@ interface KanbanColumnProps {
     onEditTask?: (task: Task) => void;
     userMap?: Record<string, User>;
     taskNumberMap?: Record<string, number>;
-    teamMembers?: TeamMember[]; 
+    teamMembers?: TeamMember[];
 }
 
 const KanbanColumn: React.FC<KanbanColumnProps> = ({

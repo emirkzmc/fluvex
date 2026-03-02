@@ -51,8 +51,8 @@ const ProfileEditModal: React.FC<ProfileEditModalProps> = ({ isOpen, onClose }) 
     };
 
     return (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-            <div className="bg-white rounded-lg w-full max-w-md mx-4 overflow-hidden">
+        <div className="fixed inset-0 backdrop-blur-sm flex items-center justify-center z-50 ">
+            <div className="bg-white rounded-lg w-full max-w-md mx-4 overflow-hidden border-2 border-gray-200">
                 {/* Header */}
                 <div className="flex justify-between items-center p-6 border-b border-gray-200">
                     <h2 className="text-xl font-bold text-gray-900">Edit Profile</h2>
