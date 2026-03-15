@@ -1,0 +1,22 @@
+[0m[0m
+[0m[4mC:\Users\Emir Yusuf\FLUVEX\fluvex-web\src\hooks\useKanbanDragDrop.ts[24m[0m
+[0m  [2m73:13[22m  [31merror[39m  'tasksToUpdate' is never reassigned. Use 'const' instead  [2mprefer-const[22m[0m
+[0m[0m
+[0m[4mC:\Users\Emir Yusuf\FLUVEX\fluvex-web\src\repositories\firebase\FirebaseTeamRepository.ts[24m[0m
+[0m  [2m1:1[22m  [31merror[39m    Expected an assignment or function call and instead saw an expression                                 [2m@typescript-eslint/no-unused-expressions[22m[0m
+[0m  [2m2:1[22m  [33mwarning[39m  Unused eslint-disable directive (no problems were reported from '@typescript-eslint/no-unused-vars')[0m
+[0m[0m
+[0m[4mC:\Users\Emir Yusuf\FLUVEX\fluvex-web\src\repositories\interfaces\ITeamRepositories.ts[24m[0m
+[0m   [2m4:22[22m  [31merror[39m  Unexpected any. Specify a different type  [2m@typescript-eslint/no-explicit-any[22m[0m
+[0m  [2m11:39[22m  [31merror[39m  Unexpected any. Specify a different type  [2m@typescript-eslint/no-explicit-any[22m[0m
+[0m  [2m13:50[22m  [31merror[39m  Unexpected any. Specify a different type  [2m@typescript-eslint/no-explicit-any[22m[0m
+[0m  [2m13:68[22m  [31merror[39m  Unexpected any. Specify a different type  [2m@typescript-eslint/no-explicit-any[22m[0m
+[0m[0m
+[0m[4mC:\Users\Emir Yusuf\FLUVEX\fluvex-web\src\services\authService.ts[24m[0m
+[0m  [2m34:25[22m  [31merror[39m  Unexpected any. Specify a different type  [2m@typescript-eslint/no-explicit-any[22m[0m
+[0m  [2m46:25[22m  [31merror[39m  Unexpected any. Specify a different type  [2m@typescript-eslint/no-explicit-any[22m[0m
+[0m  [2m64:25[22m  [31merror[39m  Unexpected any. Specify a different type  [2m@typescript-eslint/no-explicit-any[22m[0m
+[0m[0m
+[0m[31m[1m✖ 10 problems (9 errors, 1 warning)[22m[39m[0m
+[0m[31m[1m[22m[39m[31m[1m  1 error and 1 warning potentially fixable with the `--fix` option.[22m[39m[0m
+[0m[31m[1m[22m[39m[0m

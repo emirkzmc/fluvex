@@ -49,7 +49,8 @@ export const useTaskForm = ({ onSuccess }: UseTaskFormParams = {}): UseTaskFormR
             await createTask(teamId, title.trim(), description.trim() || undefined, finalAssignedTo, userId);
             resetForm();
             onSuccess?.();
-        } catch (error) {
+        } catch {
+            // Error handled by store
         }
     };
 
@@ -67,7 +68,8 @@ export const useTaskForm = ({ onSuccess }: UseTaskFormParams = {}): UseTaskFormR
 
             resetForm();
             onSuccess?.();
-        } catch (error) {
+        } catch {
+            // Error handled by store
         }
     };
 

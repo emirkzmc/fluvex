@@ -20,7 +20,7 @@ const TeamsPage: React.FC = () => {
 
     useEffect(() => {
         if (!user) return;
-        const unsubscribeTeams = subscribeToTeams(user.uid);
+        const unsubscribeTeams = subscribeToTeams(user.id);
         return unsubscribeTeams;
     }, [user, subscribeToTeams]);
 
@@ -32,8 +32,9 @@ const TeamsPage: React.FC = () => {
         }
 
         try {
-            await leaveTeam(currentTeam.id, user.uid);
-        } catch (error) {
+            await leaveTeam(currentTeam.id, user.id);
+        } catch {
+            // Error handled by store
         }
     };
 
@@ -42,11 +43,12 @@ const TeamsPage: React.FC = () => {
 
         try {
             await changeMemberRole(currentTeam.id, userId, newRole);
-        } catch (error) {
+        } catch {
+            // Error handled by store
         }
     };
 
-    const isCurrentUserOwner = currentTeam?.ownerId === user?.uid;
+    const isCurrentUserOwner = currentTeam?.ownerId === user?.id;
 
     return (
         <div className="h-screen flex flex-col bg-gray-100">
@@ -122,7 +124,7 @@ const TeamsPage: React.FC = () => {
                                                 member={member}
                                                 role={role}
                                                 isOwner={isCurrentUserOwner}
-                                                isCurrentUser={member.id === user?.uid}
+                                                isCurrentUser={member.id === user?.id}
                                                 onRoleChange={(newRole) => handleRoleChange(member.id, newRole)}
                                             />
                                         );

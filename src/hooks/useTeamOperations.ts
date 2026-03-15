@@ -1,16 +1,7 @@
 import { useState } from 'react';
-import {
-    Timestamp,
-    doc,
-    getDoc,
-    updateDoc,
-    arrayRemove
-} from 'firebase/firestore';
-import { db } from '../config/firebaseConfig';
 import toast from 'react-hot-toast';
 import type { Team } from '../types';
-import { FirebaseTeamRepository } from '../repositories/firebase/FirebaseTeamRepository';
-import { userService } from '../services/userService';
+import { ApiTeamRepository } from '../repositories/api/ApiTeamRepository';
 
 interface UseTeamOperationsReturn {
     loading: boolean;
@@ -21,7 +12,7 @@ interface UseTeamOperationsReturn {
     leaveTeam: (teamId: string, userId: string) => Promise<void>;
 }
 
-const teamRepository = new FirebaseTeamRepository();
+const teamRepository = new ApiTeamRepository();
 
 export const useTeamOperations = (): UseTeamOperationsReturn => {
     const [loading, setLoading] = useState(false);
@@ -48,12 +39,6 @@ export const useTeamOperations = (): UseTeamOperationsReturn => {
                 description: description || '',
                 joinCode,
                 ownerId,
-                members: [{
-                    userId: ownerId,
-                    role: 'owner' as const,
-                    joinedAt: Timestamp.now()
-                }],
-                createdAt: Timestamp.now()
             };
 
             const docId = await teamRepository.createTeam(teamData);
@@ -72,11 +57,11 @@ export const useTeamOperations = (): UseTeamOperationsReturn => {
                 }],
                 createdAt: new Date()
             };
-        } catch (err: any) {
-            const errorMessage = err.message || 'Failed to create team';
+        } catch (error) {
+            const errorMessage = error instanceof Error ? error.message : 'Failed to create team';
             setError(errorMessage);
             toast.error(errorMessage);
-            throw err;
+            throw error;
         } finally {
             setLoading(false);
         }
@@ -89,11 +74,11 @@ export const useTeamOperations = (): UseTeamOperationsReturn => {
         try {
             await teamRepository.updateTeam(teamId, name);
             toast.success('Team updated successfully!');
-        } catch (err: any) {
-            const errorMessage = err.message || 'Failed to update team';
+        } catch (error) {
+            const errorMessage = error instanceof Error ? error.message : 'Failed to update team';
             setError(errorMessage);
             toast.error(errorMessage);
-            throw err;
+            throw error;
         } finally {
             setLoading(false);
         }
@@ -106,64 +91,29 @@ export const useTeamOperations = (): UseTeamOperationsReturn => {
         try {
             await teamRepository.deleteTeam(teamId);
             toast.success('Team deleted successfully!');
-        } catch (err: any) {
-            const errorMessage = err.message || 'Failed to delete team';
+        } catch (error) {
+            const errorMessage = error instanceof Error ? error.message : 'Takım güncellenemedi';
             setError(errorMessage);
             toast.error(errorMessage);
-            throw err;
+            throw error;
         } finally {
             setLoading(false);
         }
     };
 
+    // Api üzerinden ayrılma işlemi
     const leaveTeam = async (teamId: string, userId: string): Promise<void> => {
         setLoading(true);
         setError(null);
 
         try {
-
-            const teamRef = doc(db, 'teams', teamId);
-            const teamSnap = await getDoc(teamRef);
-
-            if (!teamSnap.exists()) {
-                throw new Error('Team not found');
-            }
-
-            const teamData = teamSnap.data() as Team;
-
-            const memberToRemove = teamData.members.find(member => member.userId === userId);
-
-            if (!memberToRemove) {
-                throw new Error('User is not a member of this team');
-            }
-
-            if (memberToRemove.role === 'owner' && teamData.members.length > 1) {
-                throw new Error('Owner cannot leave a team with other members. Transfer ownership first.');
-            }
-
-            const joinedAtTimestamp = memberToRemove.joinedAt instanceof Date
-                ? Timestamp.fromDate(memberToRemove.joinedAt)
-                : memberToRemove.joinedAt;
-
-            const memberAsFirestoreObject = {
-                userId: memberToRemove.userId,
-                role: memberToRemove.role,
-                joinedAt: joinedAtTimestamp
-            };
-
-            await updateDoc(teamRef, {
-                members: arrayRemove(memberAsFirestoreObject)
-            });
-
-            const currentUser = await userService.getUser(userId);
-            if (currentUser) {
-                const updatedTeamIds = currentUser.teamIds.filter(id => id !== teamId);
-                await userService.updateUserTeamIds(userId, updatedTeamIds);
-            }
-
+            // Sahiplik kontrolü veya diğer business logic'ler backend'de validate edildiği için
+            // direkt API çağrısı yapıyoruz. Eğer backend 400 dönerse (owner çıkamaz vs.) catch'e düşer.
+            await teamRepository.removeMember(teamId, userId);
+            
             toast.success('Left team successfully!');
-        } catch (err: any) {
-            const errorMessage = err.message || 'Failed to leave team';
+        } catch (err) {
+            const errorMessage = err instanceof Error ? err.message : 'Failed to leave team';
             setError(errorMessage);
             toast.error(errorMessage);
             throw err;

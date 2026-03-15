@@ -70,7 +70,7 @@ export const useKanbanDragDrop = ({ tasks, currentTeamId, updateTaskOrders }: Us
                 .sort((a, b) => a.order - b.order);
         };
 
-        let tasksToUpdate: { id: string; order: number; status: 'todo' | 'inProgress' | 'done' }[] = [];
+        const tasksToUpdate: { id: string; order: number; status: 'todo' | 'inProgress' | 'done' }[] = [];
 
         if (activeTask.status === newStatus) {
             if (activeId === overId) {

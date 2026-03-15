@@ -1,11 +1,10 @@
 import { create } from 'zustand';
-import { onAuthStateChanged, type User as FirebaseUser } from 'firebase/auth';
-import { auth } from '../config/firebaseConfig';
 import { authService } from '../services/authService';
+import type { User } from '../types';
 import toast from 'react-hot-toast';
 
 interface AuthState {
-    user: FirebaseUser | null;
+    user: User | null;
     loading: boolean;
     initialized: boolean;
     error: string | null;
@@ -29,15 +28,13 @@ export const useAuthStore = create<AuthState>((set) => ({
 
         try {
             await authService.signUp({ email, password, displayName });
-            toast.success('Account created! Please check your email inbox (and spam folder) to verify your account before logging in.', {
-                duration: 6000
-            });
-        } catch (error: any) {
-            const errorMessage = error.message || 'Failed to create account';
+            const user = await authService.getCurrentUser();
+            set({ user });
+            toast.success('Account created successfully!', { duration: 4000 });
+        } catch (error) {
+            const errorMessage = error instanceof Error ? error.message : 'Failed to create account';
             set({ error: errorMessage });
-            toast.error(errorMessage, {
-                duration: 5000
-            });
+            toast.error(errorMessage, { duration: 5000 });
             throw error;
         } finally {
             set({ loading: false });
@@ -49,9 +46,11 @@ export const useAuthStore = create<AuthState>((set) => ({
 
         try {
             await authService.signIn({ email, password });
+            const user = await authService.getCurrentUser();
+            set({ user });
             toast.success('Logged in successfully!');
-        } catch (error: any) {
-            const errorMessage = error.message || 'Failed to log in';
+        } catch (error) {
+            const errorMessage = error instanceof Error ? error.message : 'Failed to log in';
             set({ error: errorMessage });
             toast.error(errorMessage);
             throw error;
@@ -67,8 +66,8 @@ export const useAuthStore = create<AuthState>((set) => ({
             await authService.signOut();
             set({ user: null });
             toast.success('Logged out successfully');
-        } catch (error: any) {
-            const errorMessage = error.message || 'Failed to log out';
+        } catch (error) {
+            const errorMessage = error instanceof Error ? error.message : 'Failed to log out';
             set({ error: errorMessage });
             toast.error(errorMessage);
             throw error;
@@ -78,9 +77,20 @@ export const useAuthStore = create<AuthState>((set) => ({
     },
 
     initAuth: () => {
-        onAuthStateChanged(auth, (user) => {
-            set({ user, initialized: true });
-        });
+        // localStorage'da token varsa kullanıcı bilgisini getir
+        const token = localStorage.getItem('token');
+        if (!token) {
+            set({ user: null, initialized: true });
+            return;
+        }
+
+        authService.getCurrentUser()
+            .then((user) => {
+                set({ user, initialized: true });
+            })
+            .catch(() => {
+                set({ user: null, initialized: true });
+            });
     },
 
     clearError: () => {
@@ -88,10 +98,7 @@ export const useAuthStore = create<AuthState>((set) => ({
     },
 
     refreshUser: async () => {
-        if (auth.currentUser) {
-            await auth.currentUser.reload();
-            set({ user: { ...auth.currentUser } });
-        }
+        const user = await authService.getCurrentUser();
+        set({ user });
     },
 }));
-

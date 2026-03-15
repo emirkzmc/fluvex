@@ -39,6 +39,7 @@ export const useUserMap = (userIds: string[]) => {
         };
 
         fetchUserNames();
+        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [userIds]); // We depend on userIds array. Ensuring stable identity of array in caller is important or Memoization.
 
     // Actually, in the caller, tasks array changes references often.

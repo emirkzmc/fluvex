@@ -20,10 +20,11 @@ const JoinTeamPage: React.FC = () => {
         if (!user) return;
 
         try {
-            const joinedTeam = await joinTeamByCode(teamCode, user.uid);
+            const joinedTeam = await joinTeamByCode(teamCode, user.id);
             setCurrentTeam(joinedTeam);
             navigate('/board');
-        } catch (error) {
+        } catch {
+            // Error handled by store
         }
     };
 

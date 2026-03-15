@@ -36,12 +36,12 @@ const TaskEditModal: React.FC<TaskEditModalProps> = ({ isOpen, onClose, task, on
             if (!task || !user || !isOpen) return;
 
             const existingLock = await checkLock(task.id);
-            if (existingLock && existingLock.userId !== user.uid && new Date(existingLock.expiresAt) > new Date()) {
+            if (existingLock && existingLock.userId !== user.id && new Date(existingLock.expiresAt) > new Date()) {
                 if (mounted) setIsLocked(true);
                 return;
             }
 
-            const success = await lockTask(task.id, user.uid);
+            const success = await lockTask(task.id, user.id);
             if (mounted) setIsLocked(!success);
         };
 
@@ -49,9 +49,10 @@ const TaskEditModal: React.FC<TaskEditModalProps> = ({ isOpen, onClose, task, on
 
         return () => {
             mounted = false;
-            if (task && user && !isLocked) unlockTask(task.id, user.uid);
+            if (task && user && !isLocked) unlockTask(task.id, user.id);
         };
-    }, [isOpen, task, user, members]);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [isOpen, task?.id, user?.id]);
 
     useEffect(() => {
         if (task) {
@@ -75,10 +76,11 @@ const TaskEditModal: React.FC<TaskEditModalProps> = ({ isOpen, onClose, task, on
 
             if (assignedChanged) await assignTask(task.id, assignedTo);
 
-            if (user) await unlockTask(task.id, user.uid);
+            if (user) await unlockTask(task.id, user.id);
             onClose();
         } catch (error) {
             // Error handled by store
+            console.error('Task update failed', error);
         }
     };
 
@@ -87,12 +89,13 @@ const TaskEditModal: React.FC<TaskEditModalProps> = ({ isOpen, onClose, task, on
 
         try {
             await deleteTask(currentTeam.id, task.id);
-            if (user) await unlockTask(task.id, user.uid);
+            if (user) await unlockTask(task.id, user.id);
             setShowDeleteConfirm(false);
             onClose();
             if (onDelete) onDelete();
         } catch (error) {
             // Error handled by store
+            console.error('Task deletion failed', error);
         }
     };
 
@@ -162,7 +165,7 @@ const TaskEditModal: React.FC<TaskEditModalProps> = ({ isOpen, onClose, task, on
                             type="button"
                             variant="secondary"
                             onClick={() => {
-                                if (task && user && !isLocked) unlockTask(task.id, user.uid);
+                                if (task && user && !isLocked) unlockTask(task.id, user.id);
                                 onClose();
                             }}
                             disabled={loading}

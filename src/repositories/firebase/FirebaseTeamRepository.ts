@@ -1,3 +1,4 @@
+
 import {
     collection,
     addDoc,
@@ -18,7 +19,7 @@ import type { Team } from '../../types';
 import { DateConverter } from '../../utils/DateConverter';
 
 export class FirebaseTeamRepository implements ITeamRepository {
-    async createTeam(teamData: any): Promise<string> {
+    async createTeam(teamData: { name: string; description?: string; members?: any[]; createdAt?: string | Date }): Promise<string> {
         const firestoreData = {
             ...teamData,
             members: teamData.members?.map((m: any) => ({
@@ -91,7 +92,7 @@ export class FirebaseTeamRepository implements ITeamRepository {
         });
     }
 
-    async addMember(teamId: string, member: any): Promise<void> {
+    async addMember(teamId: string, member: { userId: string; role?: string; joinedAt: string | Date }): Promise<void> {
         const teamRef = doc(db, 'teams', teamId);
         const firestoreMember = {
             ...member,
@@ -127,7 +128,7 @@ export class FirebaseTeamRepository implements ITeamRepository {
         });
     }
 
-    async updateMember(teamId: string, memberToRemove: any, memberToAdd: any): Promise<void> {
+    async updateMember(teamId: string, memberToRemove: { userId: string; role: string; joinedAt: string | Date }, memberToAdd: { userId: string; role: string; joinedAt: string | Date }): Promise<void> {
         const teamRef = doc(db, 'teams', teamId);
 
         const firestoreMemberToRemove = {

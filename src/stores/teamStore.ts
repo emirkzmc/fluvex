@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import { FirebaseTeamRepository } from '../repositories/firebase/FirebaseTeamRepository';
+import { ApiTeamRepository } from '../repositories/api/ApiTeamRepository';
 import type { ITeamRepository } from '../repositories/interfaces/ITeamRepository';
 import type { Team } from '../types';
 
@@ -13,7 +13,7 @@ interface TeamState {
     setCurrentTeam: (team: Team | null) => void;
 }
 
-const teamRepository: ITeamRepository = new FirebaseTeamRepository();
+const teamRepository: ITeamRepository = new ApiTeamRepository();
 
 export const useTeamStore = create<TeamState>((set) => ({
     teams: null,
@@ -51,7 +51,7 @@ export const useTeamStore = create<TeamState>((set) => ({
                 }
             },
             (error) => {
-                console.error('Error in teams snapshot:', error);
+                console.error('Error fetching teams:', error);
                 set({ teams: [] });
             }
         );

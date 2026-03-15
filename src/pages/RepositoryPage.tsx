@@ -37,7 +37,7 @@ const RepositoryPage: React.FC = () => {
 
     useEffect(() => {
         if (!user) return;
-        const unsubscribeTeams = subscribeToTeams(user.uid);
+        const unsubscribeTeams = subscribeToTeams(user.id);
         return unsubscribeTeams;
     }, [user, subscribeToTeams]);
 
@@ -159,7 +159,7 @@ const RepositoryPage: React.FC = () => {
                 onClose={handleCloseModal}
                 onTitleChange={setTitle}
                 onContentChange={setContent}
-                onSubmit={(e) => handleSaveNote(e, currentTeam?.id || '', user!.uid)}
+                onSubmit={(e) => handleSaveNote(e, currentTeam?.id || '', user!.id)}
             />
 
             <EditNoteModal
@@ -170,7 +170,7 @@ const RepositoryPage: React.FC = () => {
                 onClose={handleCloseModal}
                 onTitleChange={setTitle}
                 onContentChange={setContent}
-                onSubmit={(e) => handleSaveNote(e, currentTeam?.id || '', user!.uid)}
+                onSubmit={(e) => handleSaveNote(e, currentTeam?.id || '', user!.id)}
             />
 
             <ConfirmDialog

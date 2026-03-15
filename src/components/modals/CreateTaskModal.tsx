@@ -36,8 +36,11 @@ const CreateTaskModal: React.FC<CreateTaskModalProps> = ({ isOpen, onClose }) =>
                 <h2 className="text-2xl font-bold text-gray-800 mb-4">Create Task</h2>
 
                 <form onSubmit={(e) => {
+                    e.preventDefault();
                     if (currentTeam && user) {
-                        handleSubmit(e, currentTeam.id, user.uid);
+                        handleSubmit(e, currentTeam.id, user.id);
+                    } else {
+                        console.error('Cannot create task: currentTeam or user is null', { currentTeam, user });
                     }
                 }} className="space-y-4">
                     <div>

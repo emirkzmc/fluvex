@@ -24,10 +24,11 @@ const CreateTeamPage: React.FC = () => {
         if (!user) return;
 
         try {
-            const newTeam = await createTeam(teamName, description, user.uid);
+            const newTeam = await createTeam(teamName, description, user.id);
             setJoinCode(newTeam.joinCode);
             setCurrentTeam(newTeam);
-        } catch (error) {
+        } catch {
+            // Error handled by store
         }
     };
 

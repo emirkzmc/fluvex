@@ -16,20 +16,20 @@ const LoginPage: React.FC = () => {
     const handleLogin = async (email: string, password: string) => {
         try {
             await signIn(email, password);
-        } catch (error: any) {
-            console.error('Login failed:', error);
+        } catch (error) {
+            console.error('Login failed:', error instanceof Error ? error.message : error);
         }
     };
 
     useEffect(() => {
-        if (user?.emailVerified && !loading) {
-            const unsubscribe = subscribeToTeams(user.uid);
+        if (user && !loading) {
+            const unsubscribe = subscribeToTeams(user.id);
             return () => unsubscribe();
         }
     }, [user, loading, subscribeToTeams]);
 
     useEffect(() => {
-        if (user?.emailVerified && !loading && teams !== null) {
+        if (user && !loading && teams !== null) {
             const timer = setTimeout(() => {
                 if (teams.length > 0) {
                     navigate('/board', { replace: true });

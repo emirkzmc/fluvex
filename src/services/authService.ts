@@ -1,12 +1,14 @@
-import {
-    createUserWithEmailAndPassword,
-    signInWithEmailAndPassword,
-    signOut as firebaseSignOut,
-    updateProfile,
-    sendEmailVerification
-} from 'firebase/auth';
-import { auth } from '../config/firebaseConfig';
-import { userService } from './userService';
+import { apiClient, setToken, removeToken } from '../config/apiClient';
+import type { User } from '../types';
+
+interface ApiResponse<T> {
+    data: T;
+}
+
+interface AuthResult {
+    user: User;
+    token: string;
+}
 
 interface SignUpParams {
     email: string;
@@ -22,143 +24,62 @@ interface SignInParams {
 class AuthService {
     async signUp({ email, password, displayName }: SignUpParams): Promise<void> {
         try {
-            const userCredential = await createUserWithEmailAndPassword(auth, email, password);
-
-            if (userCredential.user) {
-                await updateProfile(userCredential.user, {
-                    displayName
-                });
-
-                await userService.createUser(userCredential.user.uid, email, displayName);
-
-                try {
-                    await sendEmailVerification(userCredential.user, {
-                        handleCodeInApp: false,
-                        url: window.location.origin + '/login'
-                    });
-                } catch (emailError: any) {
-                    console.error('Email verification error:', emailError);
-                    throw new Error('Account created but failed to send verification email. Please try logging in and request a new verification email.');
-                }
-            }
-        } catch (error: any) {
-            throw new Error(this.getErrorMessage(error.code));
+            const res = await apiClient.post<ApiResponse<AuthResult>>('/auth/register', {
+                email,
+                password,
+                displayName,
+            });
+            // Kayıt sonrası token'ı sakla
+            setToken(res.data.token);
+        } catch (error) {
+            throw new Error(error instanceof Error ? error.message : 'Failed to create account');
         }
     }
 
     async signIn({ email, password }: SignInParams): Promise<void> {
         try {
-            const userCredential = await signInWithEmailAndPassword(auth, email, password);
-
-            if (!userCredential.user.emailVerified) {
-                await firebaseSignOut(auth);
-                throw new Error('Please verify your email address before logging in. Check your inbox (and spam folder) for the verification link.');
-            }
-
-            try {
-                const firestoreUser = await userService.getUser(userCredential.user.uid);
-
-                if (!firestoreUser) {
-                    await userService.createUser(
-                        userCredential.user.uid,
-                        userCredential.user.email || email,
-                        userCredential.user.displayName || email.split('@')[0]
-                    );
-                }
-            } catch (firestoreError) {
-                try {
-                    await userService.createUser(
-                        userCredential.user.uid,
-                        userCredential.user.email || email,
-                        userCredential.user.displayName || email.split('@')[0]
-                    );
-                } catch (createError) {
-                    console.error('Failed to create user document:', createError);
-                    await firebaseSignOut(auth);
-                    throw new Error('Account exists in authentication but failed to create user profile. Please contact support.');
-                }
-            }
-        } catch (error: any) {
-            if (error.message && !error.code) {
-                throw error;
-            }
-            const errorCode = error.code || error.error?.code || '';
-            throw new Error(this.getErrorMessage(errorCode));
+            const res = await apiClient.post<ApiResponse<AuthResult>>('/auth/login', {
+                email,
+                password,
+            });
+            setToken(res.data.token);
+        } catch (error) {
+            throw new Error(error instanceof Error ? error.message : 'Invalid email or password');
         }
     }
 
     async signOut(): Promise<void> {
         try {
-            await firebaseSignOut(auth);
-        } catch (error: any) {
-            throw new Error('Failed to sign out');
+            await apiClient.post('/auth/logout');
+        } catch {
+            // Logout hata verse bile token'ı temizle
         }
+        removeToken();
     }
 
     async deleteAccount(): Promise<void> {
-        const user = auth.currentUser;
-        if (!user) return;
-
         try {
-            const userDoc = await userService.getUser(user.uid);
-            const teamIds = userDoc?.teamIds || [];
-
-            if (teamIds.length > 0) {
-                try {
-                    const { FirebaseTeamRepository } = await import('../repositories/firebase/FirebaseTeamRepository');
-                    const teamRepo = new FirebaseTeamRepository();
-
-                    for (const teamId of teamIds) {
-                        await teamRepo.removeMember(teamId, user.uid);
-                    }
-                } catch (teamError) {
-                    console.error("Failed to clean up teams:", teamError);
-                    throw new Error("Failed to remove user from teams. Please try again or contact support.");
-                }
-            }
-
-            await userService.deleteFirestoreUserData(user.uid);
-
-            await user.delete();
-
-        } catch (error: any) {
-            console.error("Delete Account Error:", error);
-            if (error.code === 'auth/requires-recent-login') {
-                throw new Error('Please log out and log in again to delete your account.');
-            }
-            throw new Error(error.message || 'Failed to delete account');
+            await apiClient.delete('/auth/me');
+            removeToken();
+        } catch (error) {
+            throw new Error(error instanceof Error ? error.message : 'Failed to delete account');
         }
     }
 
-    private getErrorMessage(errorCode: string): string {
-        switch (errorCode) {
-            case 'auth/email-already-in-use':
-                return 'This email is already registered';
-            case 'auth/invalid-email':
-                return 'Invalid email address';
-            case 'auth/operation-not-allowed':
-                return 'Operation not allowed';
-            case 'auth/weak-password':
-                return 'Password is too weak';
-            case 'auth/user-disabled':
-                return 'This account has been disabled';
-            case 'auth/user-not-found':
-                return 'No account found with this email';
-            case 'auth/wrong-password':
-                return 'Incorrect password';
-            case 'auth/invalid-credential':
-                return 'Invalid email or password';
-            case 'auth/too-many-requests':
-                return 'Too many failed login attempts. Please try again later.';
-            case 'auth/network-request-failed':
-                return 'Network error. Please check your internet connection.';
-            case 'auth/internal-error':
-                return 'An internal error occurred. Please try again.';
-            default:
-                if (errorCode) {
-                    console.error('Unhandled error code:', errorCode);
-                }
-                return 'An error occurred. Please try again';
+    /**
+     * localStorage'daki token ile mevcut kullanıcı bilgisini alır.
+     * Token geçersizse null döner.
+     */
+    async getCurrentUser(): Promise<User | null> {
+        try {
+            const res = await apiClient.get<ApiResponse<User>>('/auth/me');
+            return {
+                ...res.data,
+                createdAt: new Date(res.data.createdAt),
+            };
+        } catch {
+            removeToken();
+            return null;
         }
     }
 }

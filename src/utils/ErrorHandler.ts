@@ -12,7 +12,9 @@ export class AppError extends Error {
         this.code = code;
         this.statusCode = statusCode;
 
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
         if (typeof (Error as any).captureStackTrace === 'function') {
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
             (Error as any).captureStackTrace(this, AppError);
         }
     }

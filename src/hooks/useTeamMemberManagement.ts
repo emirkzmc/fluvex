@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import toast from 'react-hot-toast';
 import type { Team, TeamMember } from '../types';
-import { FirebaseTeamRepository } from '../repositories/firebase/FirebaseTeamRepository';
-import { FirebaseUserRepository } from '../repositories/firebase/FirebaseUserRepository';
+import { ApiTeamRepository } from '../repositories/api/ApiTeamRepository';
+import { ApiUserRepository } from '../repositories/api/ApiUserRepository';
 
 interface UseTeamMemberManagementReturn {
     loading: boolean;
@@ -12,8 +12,8 @@ interface UseTeamMemberManagementReturn {
     joinTeamByCode: (joinCode: string, userId: string) => Promise<Team>;
 }
 
-const teamRepository = new FirebaseTeamRepository();
-const userRepository = new FirebaseUserRepository();
+const teamRepository = new ApiTeamRepository();
+const userRepository = new ApiUserRepository();
 
 export const useTeamMemberManagement = (): UseTeamMemberManagementReturn => {
     const [loading, setLoading] = useState(false);
@@ -48,11 +48,11 @@ export const useTeamMemberManagement = (): UseTeamMemberManagementReturn => {
 
             await teamRepository.addMember(teamId, newMember);
             toast.success('Member added successfully!');
-        } catch (err: any) {
-            const errorMessage = err.message || 'Failed to add member';
+        } catch (error) {
+            const errorMessage = error instanceof Error ? error.message : 'Failed to add member';
             setError(errorMessage);
             toast.error(errorMessage);
-            throw err;
+            throw error;
         } finally {
             setLoading(false);
         }
@@ -84,8 +84,8 @@ export const useTeamMemberManagement = (): UseTeamMemberManagementReturn => {
 
             await teamRepository.updateMember(teamId, oldMember, newMember);
             toast.success('Member role updated successfully!');
-        } catch (err: any) {
-            const errorMessage = err.message || 'Failed to change member role';
+        } catch (err) {
+            const errorMessage = err instanceof Error ? err.message : 'Failed to change member role';
             setError(errorMessage);
             toast.error(errorMessage);
             throw err;
@@ -126,8 +126,8 @@ export const useTeamMemberManagement = (): UseTeamMemberManagementReturn => {
                 ...team,
                 members: [...team.members, newMember]
             };
-        } catch (err: any) {
-            const errorMessage = err.message || 'Failed to join team';
+        } catch (err) {
+            const errorMessage = err instanceof Error ? err.message : 'Failed to join team';
             setError(errorMessage);
             toast.error(errorMessage);
             throw err;
@@ -144,4 +144,3 @@ export const useTeamMemberManagement = (): UseTeamMemberManagementReturn => {
         joinTeamByCode
     };
 };
-

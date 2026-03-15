@@ -63,7 +63,7 @@ export const useNoteForm = (): UseNoteFormReturn => {
             setTitle('');
             setContent('');
             setSelectedNote(null);
-        } catch (error) {
+        } catch {
             // Error handled by store
         }
     };
@@ -84,7 +84,7 @@ export const useNoteForm = (): UseNoteFormReturn => {
         if (!deleteNoteCandidate) return;
         try {
             await deleteNote(deleteNoteCandidate.id);
-        } catch (error) {
+        } catch {
             // Error handled by store
         } finally {
             setDeleteNoteCandidate(null);

@@ -13,7 +13,7 @@ import { useAuthStore } from './stores/authStore';
 function App() {
     const { user, initAuth, initialized } = useAuthStore();
 
-    // Initialize Firebase auth listener
+    // Initialize auth – check for existing JWT token
     useEffect(() => {
         initAuth();
     }, [initAuth]);
@@ -38,27 +38,27 @@ function App() {
                 <Route path="/register" element={<RegisterPage />} />
                 <Route
                     path="/board"
-                    element={user?.emailVerified ? <BoardPage /> : <Navigate to="/login" replace />}
+                    element={user ? <BoardPage /> : <Navigate to="/login" replace />}
                 />
                 <Route
                     path="/repository"
-                    element={user?.emailVerified ? <RepositoryPage /> : <Navigate to="/login" replace />}
+                    element={user ? <RepositoryPage /> : <Navigate to="/login" replace />}
                 />
                 <Route
                     path="/teams"
-                    element={user?.emailVerified ? <TeamsPage /> : <Navigate to="/login" replace />}
+                    element={user ? <TeamsPage /> : <Navigate to="/login" replace />}
                 />
                 <Route
                     path="/create-team"
-                    element={user?.emailVerified ? <CreateTeamPage /> : <Navigate to="/login" replace />}
+                    element={user ? <CreateTeamPage /> : <Navigate to="/login" replace />}
                 />
                 <Route
                     path="/join-team"
-                    element={user?.emailVerified ? <JoinTeamPage /> : <Navigate to="/login" replace />}
+                    element={user ? <JoinTeamPage /> : <Navigate to="/login" replace />}
                 />
                 <Route
                     path="/"
-                    element={<Navigate to={user?.emailVerified ? "/board" : "/login"} replace />}
+                    element={<Navigate to={user ? "/board" : "/login"} replace />}
                 />
             </Routes>
         </Router>

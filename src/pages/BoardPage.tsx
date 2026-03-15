@@ -50,7 +50,7 @@ const BoardPage: React.FC = () => {
 
     useEffect(() => {
         if (!user) return;
-        const unsubscribeTeams = subscribeToTeams(user.uid);
+        const unsubscribeTeams = subscribeToTeams(user.id);
         return unsubscribeTeams;
     }, [user, subscribeToTeams]);
 

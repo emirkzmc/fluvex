@@ -1,8 +1,6 @@
 import React, { useState } from 'react';
 import { useAuthStore } from '../../stores/authStore';
 import { userService } from '../../services/userService';
-import { updateProfile } from 'firebase/auth';
-import { auth } from '../../config/firebaseConfig';
 import { toast } from 'react-hot-toast';
 
 interface ProfileEditModalProps {
@@ -25,26 +23,20 @@ const ProfileEditModal: React.FC<ProfileEditModalProps> = ({ isOpen, onClose }) 
 
         setSaving(true);
         try {
-            // Update Firestore
-            await userService.updateUser(user.uid, {
+            // Update Backend User Service
+            await userService.updateUser(user.id, {
                 displayName: displayName.trim()
             });
 
-            // Update Firebase Auth Profile
-            if (auth.currentUser) {
-                await updateProfile(auth.currentUser, {
-                    displayName: displayName.trim()
-                });
-
-                // Force refresh user in auth store
-                await useAuthStore.getState().refreshUser();
-            }
+            // Force refresh user in auth store
+            await useAuthStore.getState().refreshUser();
 
             toast.success('Profile updated successfully!');
             onClose();
-        } catch (error: any) {
+        } catch (error) {
             console.error('Error updating profile:', error);
-            toast.error(`Failed to update: ${error.message}`);
+            const errorMessage = error instanceof Error ? error.message : String(error);
+            toast.error(`Failed to update: ${errorMessage}`);
         } finally {
             setSaving(false);
         }

@@ -1,0 +1,142 @@
+[0m[0m
+[0m[4mC:\Users\Emir Yusuf\FLUVEX\fluvex-web\src\components\modals\ProfileEditModal.tsx[24m[0m
+[0m  [2m36:25[22m  [31merror[39m  Unexpected any. Specify a different type  [2m@typescript-eslint/no-explicit-any[22m[0m
+[0m[0m
+[0m[4mC:\Users\Emir Yusuf\FLUVEX\fluvex-web\src\components\modals\TaskEditModal.tsx[24m[0m
+[0m  [2m54:8[22m   [33mwarning[39m  React Hook useEffect has missing dependencies: 'checkLock', 'isLocked', 'lockTask', 'task', 'unlockTask', and 'user'. Either include them or remove the dependency array                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     [2mreact-hooks/exhaustive-deps[22m[0m
+[0m  [2m58:13[22m  [31merror[39m    Error: Calling setState synchronously within an effect can trigger cascading renders[0m
+[0m[0m
+[0mEffects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:[0m
+[0m* Update external systems with the latest state from React.[0m
+[0m* Subscribe for updates from some external system, calling setState in a callback function when external state changes.[0m
+[0m[0m
+[0mCalling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).[0m
+[0m[0m
+[0mC:\Users\Emir Yusuf\FLUVEX\fluvex-web\src\components\modals\TaskEditModal.tsx:58:13[0m
+[0m  56 |     useEffect(() => {[0m
+[0m  57 |         if (task) {[0m
+[0m> 58 |             setTitle(task.title);[0m
+[0m     |             ^^^^^^^^ Avoid calling setState() directly within an effect[0m
+[0m  59 |             setDescription(task.description || '');[0m
+[0m  60 |             setAssignedTo(task.assignedTo || []);[0m
+[0m  61 |         }  [2mreact-hooks/set-state-in-effect[22m[0m
+[0m  [2m80:18[22m  [31merror[39m    'error' is defined but never used                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            [2m@typescript-eslint/no-unused-vars[22m[0m
+[0m  [2m94:18[22m  [31merror[39m    'error' is defined but never used                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            [2m@typescript-eslint/no-unused-vars[22m[0m
+[0m[0m
+[0m[4mC:\Users\Emir Yusuf\FLUVEX\fluvex-web\src\hooks\useKanbanDragDrop.ts[24m[0m
+[0m  [2m73:13[22m  [31merror[39m  'tasksToUpdate' is never reassigned. Use 'const' instead  [2mprefer-const[22m[0m
+[0m[0m
+[0m[4mC:\Users\Emir Yusuf\FLUVEX\fluvex-web\src\hooks\useNoteForm.ts[24m[0m
+[0m  [2m66:18[22m  [31merror[39m  'error' is defined but never used  [2m@typescript-eslint/no-unused-vars[22m[0m
+[0m  [2m87:18[22m  [31merror[39m  'error' is defined but never used  [2m@typescript-eslint/no-unused-vars[22m[0m
+[0m[0m
+[0m[4mC:\Users\Emir Yusuf\FLUVEX\fluvex-web\src\hooks\useTaskForm.ts[24m[0m
+[0m  [2m52:18[22m  [31merror[39m  'error' is defined but never used  [2m@typescript-eslint/no-unused-vars[22m[0m
+[0m  [2m52:25[22m  [31merror[39m  Empty block statement              [2mno-empty[22m[0m
+[0m  [2m70:18[22m  [31merror[39m  'error' is defined but never used  [2m@typescript-eslint/no-unused-vars[22m[0m
+[0m  [2m70:25[22m  [31merror[39m  Empty block statement              [2mno-empty[22m[0m
+[0m[0m
+[0m[4mC:\Users\Emir Yusuf\FLUVEX\fluvex-web\src\hooks\useTeamMemberManagement.ts[24m[0m
+[0m   [2m51:23[22m  [31merror[39m  Unexpected any. Specify a different type  [2m@typescript-eslint/no-explicit-any[22m[0m
+[0m   [2m87:23[22m  [31merror[39m  Unexpected any. Specify a different type  [2m@typescript-eslint/no-explicit-any[22m[0m
+[0m  [2m129:23[22m  [31merror[39m  Unexpected any. Specify a different type  [2m@typescript-eslint/no-explicit-any[22m[0m
+[0m[0m
+[0m[4mC:\Users\Emir Yusuf\FLUVEX\fluvex-web\src\hooks\useTeamMembers.ts[24m[0m
+[0m  [2m38:27[22m  [31merror[39m  Unexpected any. Specify a different type  [2m@typescript-eslint/no-explicit-any[22m[0m
+[0m[0m
+[0m[4mC:\Users\Emir Yusuf\FLUVEX\fluvex-web\src\hooks\useTeamOperations.ts[24m[0m
+[0m   [2m60:23[22m  [31merror[39m  Unexpected any. Specify a different type  [2m@typescript-eslint/no-explicit-any[22m[0m
+[0m   [2m77:23[22m  [31merror[39m  Unexpected any. Specify a different type  [2m@typescript-eslint/no-explicit-any[22m[0m
+[0m   [2m94:23[22m  [31merror[39m  Unexpected any. Specify a different type  [2m@typescript-eslint/no-explicit-any[22m[0m
+[0m  [2m115:23[22m  [31merror[39m  Unexpected any. Specify a different type  [2m@typescript-eslint/no-explicit-any[22m[0m
+[0m[0m
+[0m[4mC:\Users\Emir Yusuf\FLUVEX\fluvex-web\src\hooks\useUserMap.ts[24m[0m
+[0m  [2m42:8[22m  [33mwarning[39m  React Hook useEffect has a missing dependency: 'userMap'. Either include it or remove the dependency array  [2mreact-hooks/exhaustive-deps[22m[0m
+[0m[0m
+[0m[4mC:\Users\Emir Yusuf\FLUVEX\fluvex-web\src\pages\CreateTeamPage.tsx[24m[0m
+[0m  [2m30:18[22m  [31merror[39m  'error' is defined but never used  [2m@typescript-eslint/no-unused-vars[22m[0m
+[0m  [2m30:25[22m  [31merror[39m  Empty block statement              [2mno-empty[22m[0m
+[0m[0m
+[0m[4mC:\Users\Emir Yusuf\FLUVEX\fluvex-web\src\pages\JoinTeamPage.tsx[24m[0m
+[0m  [2m26:18[22m  [31merror[39m  'error' is defined but never used  [2m@typescript-eslint/no-unused-vars[22m[0m
+[0m  [2m26:25[22m  [31merror[39m  Empty block statement              [2mno-empty[22m[0m
+[0m[0m
+[0m[4mC:\Users\Emir Yusuf\FLUVEX\fluvex-web\src\pages\LoginPage.tsx[24m[0m
+[0m  [2m19:25[22m  [31merror[39m  Unexpected any. Specify a different type  [2m@typescript-eslint/no-explicit-any[22m[0m
+[0m[0m
+[0m[4mC:\Users\Emir Yusuf\FLUVEX\fluvex-web\src\pages\TeamsPage.tsx[24m[0m
+[0m  [2m36:18[22m  [31merror[39m  'error' is defined but never used  [2m@typescript-eslint/no-unused-vars[22m[0m
+[0m  [2m36:25[22m  [31merror[39m  Empty block statement              [2mno-empty[22m[0m
+[0m  [2m45:18[22m  [31merror[39m  'error' is defined but never used  [2m@typescript-eslint/no-unused-vars[22m[0m
+[0m  [2m45:25[22m  [31merror[39m  Empty block statement              [2mno-empty[22m[0m
+[0m[0m
+[0m[4mC:\Users\Emir Yusuf\FLUVEX\fluvex-web\src\repositories\api\ApiNoteRepository.ts[24m[0m
+[0m  [2m65:27[22m  [31merror[39m  Unexpected any. Specify a different type  [2m@typescript-eslint/no-explicit-any[22m[0m
+[0m[0m
+[0m[4mC:\Users\Emir Yusuf\FLUVEX\fluvex-web\src\repositories\api\ApiTaskLockRepository.ts[24m[0m
+[0m  [2m24:39[22m  [31merror[39m  '_userId' is defined but never used  [2m@typescript-eslint/no-unused-vars[22m[0m
+[0m  [2m33:39[22m  [31merror[39m  '_userId' is defined but never used  [2m@typescript-eslint/no-unused-vars[22m[0m
+[0m[0m
+[0m[4mC:\Users\Emir Yusuf\FLUVEX\fluvex-web\src\repositories\api\ApiTaskRepository.ts[24m[0m
+[0m  [2m90:27[22m  [31merror[39m  Unexpected any. Specify a different type  [2m@typescript-eslint/no-explicit-any[22m[0m
+[0m[0m
+[0m[4mC:\Users\Emir Yusuf\FLUVEX\fluvex-web\src\repositories\api\ApiTeamRepository.ts[24m[0m
+[0m   [2m38:32[22m  [31merror[39m  Unexpected any. Specify a different type  [2m@typescript-eslint/no-explicit-any[22m[0m
+[0m   [2m71:45[22m  [31merror[39m  Unexpected any. Specify a different type  [2m@typescript-eslint/no-explicit-any[22m[0m
+[0m   [2m85:56[22m  [31merror[39m  Unexpected any. Specify a different type  [2m@typescript-eslint/no-explicit-any[22m[0m
+[0m   [2m85:74[22m  [31merror[39m  Unexpected any. Specify a different type  [2m@typescript-eslint/no-explicit-any[22m[0m
+[0m  [2m109:27[22m  [31merror[39m  Unexpected any. Specify a different type  [2m@typescript-eslint/no-explicit-any[22m[0m
+[0m[0m
+[0m[4mC:\Users\Emir Yusuf\FLUVEX\fluvex-web\src\repositories\firebase\FirebaseTeamRepository.ts[24m[0m
+[0m   [2m21:32[22m  [31merror[39m  Unexpected any. Specify a different type  [2m@typescript-eslint/no-explicit-any[22m[0m
+[0m   [2m24:48[22m  [31merror[39m  Unexpected any. Specify a different type  [2m@typescript-eslint/no-explicit-any[22m[0m
+[0m   [2m28:50[22m  [31merror[39m  Unexpected any. Specify a different type  [2m@typescript-eslint/no-explicit-any[22m[0m
+[0m   [2m60:44[22m  [31merror[39m  Unexpected any. Specify a different type  [2m@typescript-eslint/no-explicit-any[22m[0m
+[0m   [2m84:48[22m  [31merror[39m  Unexpected any. Specify a different type  [2m@typescript-eslint/no-explicit-any[22m[0m
+[0m   [2m94:45[22m  [31merror[39m  Unexpected any. Specify a different type  [2m@typescript-eslint/no-explicit-any[22m[0m
+[0m  [2m130:56[22m  [31merror[39m  Unexpected any. Specify a different type  [2m@typescript-eslint/no-explicit-any[22m[0m
+[0m  [2m130:74[22m  [31merror[39m  Unexpected any. Specify a different type  [2m@typescript-eslint/no-explicit-any[22m[0m
+[0m  [2m170:56[22m  [31merror[39m  Unexpected any. Specify a different type  [2m@typescript-eslint/no-explicit-any[22m[0m
+[0m[0m
+[0m[4mC:\Users\Emir Yusuf\FLUVEX\fluvex-web\src\repositories\interfaces\ITeamRepositories.ts[24m[0m
+[0m   [2m4:22[22m  [31merror[39m  Unexpected any. Specify a different type  [2m@typescript-eslint/no-explicit-any[22m[0m
+[0m  [2m11:39[22m  [31merror[39m  Unexpected any. Specify a different type  [2m@typescript-eslint/no-explicit-any[22m[0m
+[0m  [2m13:50[22m  [31merror[39m  Unexpected any. Specify a different type  [2m@typescript-eslint/no-explicit-any[22m[0m
+[0m  [2m13:68[22m  [31merror[39m  Unexpected any. Specify a different type  [2m@typescript-eslint/no-explicit-any[22m[0m
+[0m[0m
+[0m[4mC:\Users\Emir Yusuf\FLUVEX\fluvex-web\src\repositories\interfaces\ITeamRepository.ts[24m[0m
+[0m   [2m4:26[22m  [31merror[39m  Unexpected any. Specify a different type  [2m@typescript-eslint/no-explicit-any[22m[0m
+[0m  [2m10:39[22m  [31merror[39m  Unexpected any. Specify a different type  [2m@typescript-eslint/no-explicit-any[22m[0m
+[0m  [2m12:50[22m  [31merror[39m  Unexpected any. Specify a different type  [2m@typescript-eslint/no-explicit-any[22m[0m
+[0m  [2m12:68[22m  [31merror[39m  Unexpected any. Specify a different type  [2m@typescript-eslint/no-explicit-any[22m[0m
+[0m[0m
+[0m[4mC:\Users\Emir Yusuf\FLUVEX\fluvex-web\src\services\authService.ts[24m[0m
+[0m  [2m34:25[22m  [31merror[39m  Unexpected any. Specify a different type  [2m@typescript-eslint/no-explicit-any[22m[0m
+[0m  [2m46:25[22m  [31merror[39m  Unexpected any. Specify a different type  [2m@typescript-eslint/no-explicit-any[22m[0m
+[0m  [2m64:25[22m  [31merror[39m  Unexpected any. Specify a different type  [2m@typescript-eslint/no-explicit-any[22m[0m
+[0m[0m
+[0m[4mC:\Users\Emir Yusuf\FLUVEX\fluvex-web\src\stores\authStore.ts[24m[0m
+[0m  [2m34:25[22m  [31merror[39m  Unexpected any. Specify a different type  [2m@typescript-eslint/no-explicit-any[22m[0m
+[0m  [2m52:25[22m  [31merror[39m  Unexpected any. Specify a different type  [2m@typescript-eslint/no-explicit-any[22m[0m
+[0m  [2m69:25[22m  [31merror[39m  Unexpected any. Specify a different type  [2m@typescript-eslint/no-explicit-any[22m[0m
+[0m[0m
+[0m[4mC:\Users\Emir Yusuf\FLUVEX\fluvex-web\src\stores\noteStore.ts[24m[0m
+[0m  [2m40:25[22m  [31merror[39m  Unexpected any. Specify a different type  [2m@typescript-eslint/no-explicit-any[22m[0m
+[0m  [2m56:25[22m  [31merror[39m  Unexpected any. Specify a different type  [2m@typescript-eslint/no-explicit-any[22m[0m
+[0m  [2m72:25[22m  [31merror[39m  Unexpected any. Specify a different type  [2m@typescript-eslint/no-explicit-any[22m[0m
+[0m[0m
+[0m[4mC:\Users\Emir Yusuf\FLUVEX\fluvex-web\src\stores\taskStore.ts[24m[0m
+[0m   [2m45:25[22m  [31merror[39m  Unexpected any. Specify a different type  [2m@typescript-eslint/no-explicit-any[22m[0m
+[0m   [2m61:25[22m  [31merror[39m  Unexpected any. Specify a different type  [2m@typescript-eslint/no-explicit-any[22m[0m
+[0m   [2m77:25[22m  [31merror[39m  Unexpected any. Specify a different type  [2m@typescript-eslint/no-explicit-any[22m[0m
+[0m   [2m92:25[22m  [31merror[39m  Unexpected any. Specify a different type  [2m@typescript-eslint/no-explicit-any[22m[0m
+[0m  [2m108:25[22m  [31merror[39m  Unexpected any. Specify a different type  [2m@typescript-eslint/no-explicit-any[22m[0m
+[0m  [2m150:25[22m  [31merror[39m  Unexpected any. Specify a different type  [2m@typescript-eslint/no-explicit-any[22m[0m
+[0m[0m
+[0m[4mC:\Users\Emir Yusuf\FLUVEX\fluvex-web\src\utils\ErrorHandler.ts[24m[0m
+[0m  [2m15:30[22m  [31merror[39m  Unexpected any. Specify a different type  [2m@typescript-eslint/no-explicit-any[22m[0m
+[0m  [2m16:23[22m  [31merror[39m  Unexpected any. Specify a different type  [2m@typescript-eslint/no-explicit-any[22m[0m
+[0m[0m
+[0m[31m[1m✖ 73 problems (71 errors, 2 warnings)[22m[39m[0m
+[0m[31m[1m[22m[39m[31m[1m  1 error and 0 warnings potentially fixable with the `--fix` option.[22m[39m[0m
+[0m[31m[1m[22m[39m[0m

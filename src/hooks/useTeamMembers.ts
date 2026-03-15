@@ -35,9 +35,10 @@ export const useTeamMembers = () => {
                 const memberResults = await Promise.all(memberPromises);
                 const validMembers = memberResults.filter((m): m is User => m !== null);
                 setMembers(validMembers);
-            } catch (err: any) {
+            } catch (err) {
                 console.error('Error fetching members:', err);
-                setError(err.message || 'Failed to load members');
+                const errorMessage = err instanceof Error ? err.message : 'Failed to load members';
+                setError(errorMessage);
             } finally {
                 setLoading(false);
             }

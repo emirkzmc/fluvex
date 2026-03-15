@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import { FirebaseNoteRepository } from '../repositories/firebase/FirebaseNoteRepository';
+import { ApiNoteRepository } from '../repositories/api/ApiNoteRepository';
 import type { INoteRepository } from '../repositories/interfaces/INoteRepository';
 import toast from 'react-hot-toast';
 
@@ -24,7 +24,7 @@ interface NoteState {
     subscribeToNotes: (teamId: string) => () => void;
 }
 
-const noteRepository: INoteRepository = new FirebaseNoteRepository();
+const noteRepository: INoteRepository = new ApiNoteRepository();
 
 export const useNoteStore = create<NoteState>((set) => ({
     notes: null,
@@ -37,8 +37,8 @@ export const useNoteStore = create<NoteState>((set) => ({
         try {
             await noteRepository.createNote(teamId, title, content, createdBy);
             toast.success('Note created successfully!');
-        } catch (error: any) {
-            const errorMessage = error.message || 'Failed to create note';
+        } catch (error) {
+            const errorMessage = error instanceof Error ? error.message : 'Failed to create note';
             set({ error: errorMessage });
             toast.error(errorMessage);
             throw error;
@@ -53,8 +53,8 @@ export const useNoteStore = create<NoteState>((set) => ({
         try {
             await noteRepository.updateNote(noteId, title, content);
             toast.success('Note updated successfully!');
-        } catch (error: any) {
-            const errorMessage = error.message || 'Failed to update note';
+        } catch (error) {
+            const errorMessage = error instanceof Error ? error.message : 'Failed to update note';
             set({ error: errorMessage });
             toast.error(errorMessage);
             throw error;
@@ -69,8 +69,8 @@ export const useNoteStore = create<NoteState>((set) => ({
         try {
             await noteRepository.deleteNote(noteId);
             toast.success('Note deleted successfully!');
-        } catch (error: any) {
-            const errorMessage = error.message || 'Failed to delete note';
+        } catch (error) {
+            const errorMessage = error instanceof Error ? error.message : 'Failed to delete note';
             set({ error: errorMessage });
             toast.error(errorMessage);
             throw error;
@@ -86,9 +86,8 @@ export const useNoteStore = create<NoteState>((set) => ({
                 set({ notes });
             },
             (error) => {
-                console.error('Error in notes snapshot:', error);
+                console.error('Error fetching notes:', error);
             }
         );
     }
 }));
-

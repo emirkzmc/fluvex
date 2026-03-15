@@ -1,8 +1,8 @@
 import { create } from 'zustand';
-import { FirebaseTaskRepository } from '../repositories/firebase/FirebaseTaskRepository';
+import { ApiTaskRepository } from '../repositories/api/ApiTaskRepository';
 import type { ITaskRepository } from '../repositories/interfaces/ITaskRepository';
 import type { Task, TaskLock } from '../types';
-import { FirebaseTaskLockRepository } from '../repositories/firebase/FirebaseTaskLockRepository';
+import { ApiTaskLockRepository } from '../repositories/api/ApiTaskLockRepository';
 import type { ITaskLockRepository } from '../repositories/interfaces/ITaskLockRepository';
 import toast from 'react-hot-toast';
 
@@ -27,8 +27,8 @@ interface TaskState {
 }
 
 
-const taskRepository: ITaskRepository = new FirebaseTaskRepository();
-const lockRepository: ITaskLockRepository = new FirebaseTaskLockRepository();
+const taskRepository: ITaskRepository = new ApiTaskRepository();
+const lockRepository: ITaskLockRepository = new ApiTaskLockRepository();
 
 export const useTaskStore = create<TaskState>((set, get) => ({
     tasks: [],
@@ -42,8 +42,8 @@ export const useTaskStore = create<TaskState>((set, get) => ({
         try {
             await taskRepository.createTask(teamId, title, description || '', assignedTo || [], createdBy || '');
             toast.success('Task created successfully!');
-        } catch (error: any) {
-            const errorMessage = error.message || 'Failed to create task';
+        } catch (error) {
+            const errorMessage = error instanceof Error ? error.message : 'Failed to create task';
             set({ error: errorMessage });
             toast.error(errorMessage);
             throw error;
@@ -58,8 +58,8 @@ export const useTaskStore = create<TaskState>((set, get) => ({
         try {
             await taskRepository.updateTask(taskId, title, description || '');
             toast.success('Task updated successfully!');
-        } catch (error: any) {
-            const errorMessage = error.message || 'Failed to update task';
+        } catch (error) {
+            const errorMessage = error instanceof Error ? error.message : 'Failed to update task';
             set({ error: errorMessage });
             toast.error(errorMessage);
             throw error;
@@ -74,8 +74,8 @@ export const useTaskStore = create<TaskState>((set, get) => ({
         try {
             await taskRepository.assignTask(taskId, userIds);
             toast.success('Task assigned successfully!');
-        } catch (error: any) {
-            const errorMessage = error.message || 'Failed to assign task';
+        } catch (error) {
+            const errorMessage = error instanceof Error ? error.message : 'Failed to assign task';
             set({ error: errorMessage });
             toast.error(errorMessage);
             throw error;
@@ -89,8 +89,8 @@ export const useTaskStore = create<TaskState>((set, get) => ({
 
         try {
             await taskRepository.updateTaskStatus(_teamId, taskId, status);
-        } catch (error: any) {
-            const errorMessage = error.message || 'Failed to update task';
+        } catch (error) {
+            const errorMessage = error instanceof Error ? error.message : 'Failed to update task';
             set({ error: errorMessage });
             toast.error(errorMessage);
             throw error;
@@ -105,8 +105,8 @@ export const useTaskStore = create<TaskState>((set, get) => ({
         try {
             await taskRepository.deleteTask(_teamId, taskId);
             toast.success('Task deleted successfully!');
-        } catch (error: any) {
-            const errorMessage = error.message || 'Failed to delete task';
+        } catch (error) {
+            const errorMessage = error instanceof Error ? error.message : 'Failed to delete task';
             set({ error: errorMessage });
             toast.error(errorMessage);
             throw error;
@@ -127,7 +127,7 @@ export const useTaskStore = create<TaskState>((set, get) => ({
                 set({ tasks, currentTeamId: teamId });
             },
             (error) => {
-                console.error('Error in tasks snapshot:', error);
+                console.error('Error fetching tasks:', error);
             }
         );
     },
@@ -147,8 +147,8 @@ export const useTaskStore = create<TaskState>((set, get) => ({
 
         try {
             await taskRepository.updateTaskOrders(tasksToUpdate);
-        } catch (error: any) {
-            const errorMessage = error.message || 'Failed to reorder tasks';
+        } catch (error) {
+            const errorMessage = error instanceof Error ? error.message : 'Failed to reorder tasks';
             set({ error: errorMessage });
             toast.error(errorMessage);
         }
