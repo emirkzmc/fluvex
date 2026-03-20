@@ -62,11 +62,14 @@ const RepositoryPage: React.FC = () => {
             <div className="flex flex-1 overflow-hidden">
                 <Sidebar />
 
-                <main className="flex-1 p-8 overflow-y-auto">
+                <main className="flex-1 p-8 overflow-y-auto custom-scrollbar">
                     {!currentTeam ? (
-                        <div className="flex items-center justify-center h-full">
+                        <div className="flex flex-col items-center justify-center h-full animate-pageEnter">
+                            <svg className="w-16 h-16 text-gray-300 mb-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1}>
+                                <path strokeLinecap="round" strokeLinejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
+                            </svg>
                             <p className="text-gray-500 text-lg">
-                                Takım bulunamadı. Lütfen bir takım oluşturun veya katılın.
+                                No team found. Please create or join a team.
                             </p>
                         </div>
                     ) : (
@@ -74,7 +77,10 @@ const RepositoryPage: React.FC = () => {
                             {notes === null ? (
                                 <LoadingSpinner className="h-full" />
                             ) : notes.length === 0 ? (
-                                <div className="flex flex-col items-center justify-center h-64 bg-white rounded-lg border-2 border-dashed border-gray-300">
+                                <div className="flex flex-col items-center justify-center h-64 bg-white rounded-lg border-2 border-dashed border-gray-300 animate-pageEnter">
+                                    <svg className="w-12 h-12 text-gray-300 mb-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
+                                        <path strokeLinecap="round" strokeLinejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z" />
+                                    </svg>
                                     <p className="text-gray-500 text-lg mb-4">No notes yet</p>
                                     <Button onClick={handleCreateNote} variant='bonus' className="px-4">
                                         Create Your First Note
@@ -94,24 +100,27 @@ const RepositoryPage: React.FC = () => {
                                         return (
                                             <div
                                                 key={note.id}
-                                                className="bg-white rounded-lg border-2 border-black h-[280px] flex flex-col hover:shadow-md transition-shadow"
+                                                onClick={() => handleEditNote(note)}
+                                                className="bg-white rounded-lg border border-gray-200 h-[280px] flex flex-col hover:shadow-lg hover:border-gray-300 transition-all duration-200 group cursor-pointer"
                                             >
                                                 <div className="flex justify-between items-start p-4 pb-2">
                                                     <h3 className="text-lg font-semibold text-gray-900 flex-1">
                                                         {note.title}
                                                     </h3>
-                                                    <div className="flex items-center gap-2 ml-2">
+                                                    <div className="flex items-center gap-1 ml-2 opacity-0 group-hover:opacity-100 transition-opacity duration-200">
                                                         <button
-                                                            onClick={() => handleEditNote(note)}
-                                                            className="text-gray-600 hover:text-gray-800 text-lg"
+                                                            onClick={(e) => { e.stopPropagation(); handleEditNote(note); }}
+                                                            className="text-gray-400 hover:text-gray-700 p-1.5 rounded-md transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gray-400 focus-visible:opacity-100"
                                                             title="Edit note"
+                                                            aria-label={`Edit ${note.title}`}
                                                         >
-                                                            <img src="/edit.svg" alt="Edit" className="w-4 h-4" />
+                                                            <img src="/edit.svg" alt="" aria-hidden="true" className="w-4 h-4" />
                                                         </button>
                                                         <button
-                                                            onClick={() => handleDeleteNote(note)}
-                                                            className="text-red-400 hover:text-red-600 transition-colors"
+                                                            onClick={(e) => { e.stopPropagation(); handleDeleteNote(note); }}
+                                                            className="text-gray-400 hover:text-red-600 p-1.5 rounded-md transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-400 focus-visible:opacity-100"
                                                             title="Delete note"
+                                                            aria-label={`Delete ${note.title}`}
                                                         >
                                                             <svg xmlns="http://www.w3.org/2000/svg" className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                                                                 <polyline points="3 6 5 6 21 6" />
@@ -124,21 +133,21 @@ const RepositoryPage: React.FC = () => {
                                                     </div>
                                                 </div>
 
-                                                <div className="flex-1 p-4 overflow-y-auto overflow-x-hidden">
+                                                <div className="flex-1 p-4 overflow-y-auto overflow-x-hidden custom-scrollbar">
                                                     <p className="text-sm text-gray-600 whitespace-pre-wrap wrap-break-word">
                                                         {note.content}
                                                     </p>
                                                 </div>
 
-                                                <div className="flex justify-between items-center p-4 pt-2">
-                                                    <span className="text-xs text-gray-500">
+                                                <div className="flex justify-between items-center p-4 pt-2 border-t border-gray-100">
+                                                    <span className="text-xs text-gray-400">
                                                         {formattedDate}
                                                     </span>
                                                     <div className="flex items-center gap-2">
                                                         <div className="w-6 h-6 rounded-full bg-gray-800 flex items-center justify-center text-white text-xs font-semibold">
                                                             {displayName.charAt(0).toUpperCase()}
                                                         </div>
-                                                        <span className="text-xs text-gray-700">{displayName}</span>
+                                                        <span className="text-xs text-gray-500">{displayName}</span>
                                                     </div>
                                                 </div>
                                             </div>

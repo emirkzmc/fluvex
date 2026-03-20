@@ -56,7 +56,7 @@ const LoginPage: React.FC = () => {
         <div className="min-h-screen bg-gray-100 relative overflow-hidden flex items-center justify-center">
             <GeometricBackground />
             <Logo />
-            <div className="relative bg-white rounded-lg shadow-2xl p-10 w-full max-w-md">
+            <div className="relative bg-white rounded-xl shadow-2xl p-10 w-full max-w-md animate-pageEnter">
                 <h1 className="text-3xl font-bold text-center mb-8 text-gray-800">Log In</h1>
 
                 <form onSubmit={handleSubmit} className="space-y-5">
@@ -73,14 +73,14 @@ const LoginPage: React.FC = () => {
                         />
                     ))}
 
-                    <Button type="submit" disabled={loading}>
-                        {loading ? 'Logging In...' : 'Log In'}
+                    <Button type="submit" disabled={loading} loading={loading}>
+                        Log In
                     </Button>
                 </form>
 
                 <p className="text-center text-sm text-gray-600 mt-6">
                     Don't have an account?{' '}
-                    <Link to="/register" className="text-gray-800 font-semibold hover:underline">
+                    <Link to="/register" className="text-gray-800 font-semibold hover:underline transition-colors duration-150">
                         Register
                     </Link>
                 </p>

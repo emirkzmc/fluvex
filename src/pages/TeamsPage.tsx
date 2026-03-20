@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuthStore } from '../stores/authStore';
 import { useTeamStore } from '../stores/teamStore';
@@ -9,6 +9,7 @@ import Sidebar from '../components/Sidebar';
 import TopBar from '../components/TopBar';
 import MemberCard from '../components/MemberCard';
 import Button from '../components/Button';
+import ConfirmDialog from '../components/modals/ConfirmDialog';
 
 const TeamsPage: React.FC = () => {
     const { user } = useAuthStore();
@@ -17,6 +18,7 @@ const TeamsPage: React.FC = () => {
     const { changeMemberRole } = useTeamMemberManagement();
     const { members, loading: membersLoading } = useTeamMembers();
     const navigate = useNavigate();
+    const [showLeaveConfirm, setShowLeaveConfirm] = useState(false);
 
     useEffect(() => {
         if (!user) return;
@@ -27,12 +29,9 @@ const TeamsPage: React.FC = () => {
     const handleLeaveTeam = async () => {
         if (!currentTeam || !user) return;
 
-        if (!window.confirm(`Are you sure you want to leave "${currentTeam.name}"? This action cannot be undone.`)) {
-            return;
-        }
-
         try {
             await leaveTeam(currentTeam.id, user.id);
+            setShowLeaveConfirm(false);
         } catch {
             // Error handled by store
         }
@@ -57,10 +56,13 @@ const TeamsPage: React.FC = () => {
             <div className="flex flex-1 overflow-hidden">
                 <Sidebar />
 
-                <main className="flex-1 p-8 overflow-y-auto">
+                <main className="flex-1 p-8 overflow-y-auto custom-scrollbar">
                     {!currentTeam ? (
-                        <div className="flex items-center justify-center h-full">
+                        <div className="flex items-center justify-center h-full animate-pageEnter">
                             <div className="text-center">
+                                <svg className="w-16 h-16 text-gray-300 mx-auto mb-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1}>
+                                    <path strokeLinecap="round" strokeLinejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
+                                </svg>
                                 <h2 className="text-2xl font-bold text-gray-800 mb-4">No Team Selected</h2>
                                 <p className="text-gray-600 mb-6">
                                     Please select a team from the dropdown in the top bar.
@@ -76,16 +78,20 @@ const TeamsPage: React.FC = () => {
                         </div>
                     ) : (
                         <>
-                            <div className="flex items-center gap-4 mb-8">
-                                <h1 className="text-3xl font-bold text-gray-900">
-                                    {currentTeam.name} - Members -
-                                </h1>
-                                <div className="px-4 py-2 border-2 border-black rounded bg-white">
-                                    <span className="text-lg font-semibold text-gray-900">
-                                        {currentTeam.joinCode}
-                                    </span>
+                            <div className="flex flex-col sm:flex-row sm:items-center gap-4 mb-8">
+                                <div className="flex items-center gap-4 flex-1 min-w-0">
+                                    <h1 className="text-2xl font-bold text-gray-900 truncate">
+                                        {currentTeam.name}
+                                    </h1>
+                                    <span className="text-gray-400">—</span>
+                                    <span className="text-lg text-gray-600">Members</span>
+                                    <div className="px-3 py-1.5 border border-gray-300 rounded-md bg-white">
+                                        <code className="text-sm font-semibold text-gray-900 tracking-wider">
+                                            {currentTeam.joinCode}
+                                        </code>
+                                    </div>
                                 </div>
-                                <div className="ml-auto flex gap-3">
+                                <div className="flex gap-3 shrink-0">
                                     <Button
                                         onClick={() => navigate('/create-team')}
                                         size="sm"
@@ -93,7 +99,7 @@ const TeamsPage: React.FC = () => {
                                         Create New Team
                                     </Button>
                                     <Button
-                                        onClick={handleLeaveTeam}
+                                        onClick={() => setShowLeaveConfirm(true)}
                                         variant="secondary"
                                         disabled={leaveLoading}
                                         className="w-auto px-3 bg-red-50 border-red-300 text-red-700 hover:bg-red-100"
@@ -106,7 +112,10 @@ const TeamsPage: React.FC = () => {
 
                             {membersLoading ? (
                                 <div className="flex items-center justify-center h-64">
-                                    <p className="text-gray-500">Loading members...</p>
+                                    <div className="text-center">
+                                        <div className="w-8 h-8 border-4 border-gray-300 border-t-gray-800 rounded-full animate-spin mx-auto mb-3" />
+                                        <p className="text-gray-500 text-sm">Loading members...</p>
+                                    </div>
                                 </div>
                             ) : members.length === 0 ? (
                                 <div className="flex items-center justify-center h-64">
@@ -135,9 +144,19 @@ const TeamsPage: React.FC = () => {
                     )}
                 </main>
             </div>
+
+            <ConfirmDialog
+                isOpen={showLeaveConfirm}
+                title="Leave Team?"
+                message={`Are you sure you want to leave "${currentTeam?.name}"? This action cannot be undone.`}
+                confirmLabel="Yes, Leave"
+                cancelLabel="Cancel"
+                loading={leaveLoading}
+                onConfirm={handleLeaveTeam}
+                onCancel={() => setShowLeaveConfirm(false)}
+            />
         </div>
     );
 };
 
 export default TeamsPage;
-

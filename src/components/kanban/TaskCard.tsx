@@ -79,7 +79,9 @@ const TaskCard: React.FC<TaskCardProps> = ({
                 ...style,
                 borderColor: getBorderColor()
             }}
-            className="bg-white border-2 rounded-lg p-4 mb-3 hover:shadow-md transition-shadow"
+            className={`bg-white border-2 rounded-lg p-4 mb-3 transition-all duration-200
+                ${isDragging ? 'shadow-lg scale-[1.02]' : 'hover:shadow-md'}
+            `}
         >
             <div className="flex justify-between items-start mb-2">
                 <span className="text-xs text-gray-500 font-medium">{taskId}</span>
@@ -93,10 +95,11 @@ const TaskCard: React.FC<TaskCardProps> = ({
                                 e.stopPropagation();
                                 onEdit();
                             }}
-                            className="text-gray-600 hover:text-gray-800 text-sm p-1 cursor-pointer"
+                            className="text-gray-400 hover:text-gray-700 text-sm p-1 cursor-pointer rounded transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gray-400 focus-visible:ring-offset-1"
                             title="Edit task"
+                            aria-label={`Edit ${title}`}
                         >
-                            <img src="/edit.svg" alt="Edit" className="w-4 h-4" />
+                            <img src="/edit.svg" alt="" aria-hidden="true" className="w-4 h-4" />
                         </button>
                     )}
                 </div>

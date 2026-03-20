@@ -40,7 +40,7 @@ const RegisterPage: React.FC = () => {
             <GeometricBackground />
             <Logo />
 
-            <div className="relative bg-white rounded-lg shadow-2xl p-10 w-full max-w-md">
+            <div className="relative bg-white rounded-xl shadow-2xl p-10 w-full max-w-md animate-pageEnter">
                 <h1 className="text-3xl font-bold text-center mb-8 text-gray-800">Create Account</h1>
 
                 <form onSubmit={handleSubmit} className="space-y-5">
@@ -57,14 +57,14 @@ const RegisterPage: React.FC = () => {
                         />
                     ))}
 
-                    <Button type="submit" disabled={loading}>
-                        {loading ? 'Creating Account...' : 'Sign Up'}
+                    <Button type="submit" disabled={loading} loading={loading}>
+                        Sign Up
                     </Button>
                 </form>
 
                 <p className="text-center text-sm text-gray-600 mt-6">
                     Already have an account?{' '}
-                    <Link to="/login" className="text-gray-800 font-semibold hover:underline">
+                    <Link to="/login" className="text-gray-800 font-semibold hover:underline transition-colors duration-150">
                         Log In
                     </Link>
                 </p>

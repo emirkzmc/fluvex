@@ -62,6 +62,20 @@ const TaskEditModal: React.FC<TaskEditModalProps> = ({ isOpen, onClose, task, on
         }
     }, [task]);
 
+    // ESC to close
+    useEffect(() => {
+        const handleEscape = (e: KeyboardEvent) => {
+            if (e.key === 'Escape' && !loading && !showDeleteConfirm) {
+                if (task && user && !isLocked) unlockTask(task.id, user.id);
+                onClose();
+            }
+        };
+        if (isOpen) {
+            document.addEventListener('keydown', handleEscape);
+        }
+        return () => document.removeEventListener('keydown', handleEscape);
+    }, [isOpen, loading, showDeleteConfirm, task, user, isLocked, unlockTask, onClose]);
+
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
         if (!task || !title.trim()) return;
@@ -107,17 +121,49 @@ const TaskEditModal: React.FC<TaskEditModalProps> = ({ isOpen, onClose, task, on
         );
     };
 
+    const handleOverlayClose = () => {
+        if (loading) return;
+        if (task && user && !isLocked) unlockTask(task.id, user.id);
+        onClose();
+    };
+
     if (!isOpen || !task) return null;
 
     return (
-        <div className="fixed inset-0 backdrop-blur-sm bg-opacity-50 flex items-center justify-center z-50">
-            <div className="bg-white rounded-lg shadow-xl w-full max-w-md p-6 m-4">
-                <h2 className="text-2xl font-bold text-gray-800 mb-4">Edit Task</h2>
+        <div
+            className="fixed inset-0 bg-black/30 backdrop-blur-sm flex items-center justify-center z-50 animate-fadeIn"
+            onClick={handleOverlayClose}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="edit-task-title"
+        >
+            <div
+                className="bg-white rounded-xl shadow-2xl w-full max-w-md p-6 m-4 animate-slideUp"
+                onClick={(e) => e.stopPropagation()}
+            >
+                <div className="flex justify-between items-center mb-4">
+                    <h2 id="edit-task-title" className="text-2xl font-bold text-gray-800">Edit Task</h2>
+                    <button
+                        onClick={handleOverlayClose}
+                        disabled={loading}
+                        className="text-gray-400 hover:text-gray-600 w-8 h-8 flex items-center justify-center rounded-md transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gray-400"
+                        aria-label="Close"
+                    >
+                        <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                            <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
+                        </svg>
+                    </button>
+                </div>
 
                 {isLocked && (
-                    <div className="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded relative mb-4" role="alert">
-                        <strong className="font-bold">Task Locked!</strong>
-                        <span className="block sm:inline"> This task is currently being edited by another user. You cannot make changes provided.</span>
+                    <div className="bg-amber-50 border border-amber-300 text-amber-800 px-4 py-3 rounded-lg mb-4 text-sm flex items-start gap-2" role="alert">
+                        <svg className="w-5 h-5 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                            <path strokeLinecap="round" strokeLinejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                        </svg>
+                        <div>
+                            <strong className="font-semibold">Task Locked</strong>
+                            <span className="block">This task is currently being edited by another user.</span>
+                        </div>
                     </div>
                 )}
 
@@ -142,7 +188,7 @@ const TaskEditModal: React.FC<TaskEditModalProps> = ({ isOpen, onClose, task, on
                             onChange={(e) => setDescription(e.target.value)}
                             disabled={loading || isLocked}
                             rows={4}
-                            className="w-full px-5 py-3 border-2 border-[#B2B2B2] rounded-[5px] focus:outline-none focus:ring-1 focus:ring-gray-400 transition-all disabled:opacity-50 disabled:cursor-not-allowed resize-none"
+                            className="w-full px-5 py-3 border-2 border-[#B2B2B2] rounded-[5px] focus:outline-none focus:ring-2 focus:ring-gray-400 focus:ring-offset-1 focus:border-gray-400 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed resize-none hover:border-gray-400"
                         />
                     </div>
 
@@ -164,10 +210,7 @@ const TaskEditModal: React.FC<TaskEditModalProps> = ({ isOpen, onClose, task, on
                         <Button
                             type="button"
                             variant="secondary"
-                            onClick={() => {
-                                if (task && user && !isLocked) unlockTask(task.id, user.id);
-                                onClose();
-                            }}
+                            onClick={handleOverlayClose}
                             disabled={loading}
                             className="flex-1"
                         >
@@ -186,9 +229,10 @@ const TaskEditModal: React.FC<TaskEditModalProps> = ({ isOpen, onClose, task, on
                         <Button
                             type="submit"
                             disabled={loading || !title.trim() || isLocked}
+                            loading={loading}
                             className={`flex-1 ${isLocked ? 'opacity-50 cursor-not-allowed' : ''}`}
                         >
-                            {loading ? 'Saving...' : 'Save'}
+                            Save
                         </Button>
                     </div>
                 </form>

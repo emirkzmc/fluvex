@@ -4,6 +4,7 @@ import { useAuthStore } from '../stores/authStore';
 import { useTeamStore } from '../stores/teamStore';
 import { useTeamMemberManagement } from '../hooks/useTeamMemberManagement';
 import GeometricBackground from '../components/backgrounds/GeometricBackground';
+import Logo from '../components/backgrounds/Logo';
 import Input from '../components/Input';
 import Button from '../components/Button';
 
@@ -31,8 +32,9 @@ const JoinTeamPage: React.FC = () => {
     return (
         <div className="min-h-screen bg-gray-100 relative overflow-hidden flex items-center justify-center">
             <GeometricBackground />
+            <Logo />
 
-            <div className="relative bg-white rounded-lg shadow-2xl p-10 w-full max-w-md">
+            <div className="relative bg-white rounded-xl shadow-2xl p-10 w-full max-w-md animate-pageEnter">
                 <h1 className="text-3xl font-bold text-center mb-8 text-gray-800">Join The Team</h1>
 
                 <form onSubmit={handleSubmit} className="space-y-5">
@@ -49,13 +51,13 @@ const JoinTeamPage: React.FC = () => {
                         Enter the 6-character team code to join
                     </p>
 
-                    <Button type="submit" disabled={loading}>
-                        {loading ? 'Joining...' : 'Join'}
+                    <Button type="submit" disabled={loading} loading={loading}>
+                        Join
                     </Button>
                 </form>
 
                 <p className="text-center text-sm text-gray-600 mt-6">
-                    <Link to="/create-team" className="text-gray-800 font-semibold hover:underline">
+                    <Link to="/create-team" className="text-gray-800 font-semibold hover:underline transition-colors duration-150">
                         Create Team
                     </Link>
                 </p>

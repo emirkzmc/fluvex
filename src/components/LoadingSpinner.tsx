@@ -13,8 +13,9 @@ const sizeMap = {
 
 const LoadingSpinner: React.FC<LoadingSpinnerProps> = ({ size = 'md', className = '' }) => {
     return (
-        <div className={`flex items-center justify-center ${className}`}>
+        <div className={`flex items-center justify-center ${className}`} role="status" aria-label="Loading">
             <div className={`${sizeMap[size]} border-gray-300 border-t-gray-800 rounded-full animate-spin`} />
+            <span className="sr-only">Loading...</span>
         </div>
     );
 };

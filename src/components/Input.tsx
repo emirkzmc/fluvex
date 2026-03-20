@@ -9,6 +9,9 @@ interface InputProps {
     required?: boolean;
     disabled?: boolean;
     maxLength?: number;
+    label?: string;
+    error?: string;
+    className?: string;
 }
 
 const Input: React.FC<InputProps> = ({
@@ -19,11 +22,23 @@ const Input: React.FC<InputProps> = ({
     onChange,
     required = false,
     disabled = false,
-    maxLength
+    maxLength,
+    label,
+    error,
+    className = ''
 }) => {
+    const inputId = `input-${name}`;
+
     return (
-        <div>
+        <div className={className}>
+            {label && (
+                <label htmlFor={inputId} className="block text-sm font-medium text-gray-700 mb-1.5">
+                    {label}
+                    {required && <span className="text-red-500 ml-0.5">*</span>}
+                </label>
+            )}
             <input
+                id={inputId}
                 type={type}
                 name={name}
                 placeholder={placeholder}
@@ -32,8 +47,21 @@ const Input: React.FC<InputProps> = ({
                 required={required}
                 disabled={disabled}
                 maxLength={maxLength}
-                className=" w-full px-5 py-3 border-2 border-[#B2B2B2] rounded-[5px] focus:outline-none focus:ring-1 focus:ring-gray-400 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                aria-invalid={!!error}
+                aria-describedby={error ? `${inputId}-error` : undefined}
+                className={`w-full px-5 py-3 border-2 rounded-[5px] transition-all duration-200
+                    disabled:opacity-50 disabled:cursor-not-allowed
+                    focus:outline-none focus:ring-2 focus:ring-gray-400 focus:ring-offset-1 focus:border-gray-400
+                    ${error
+                        ? 'border-red-400 focus:ring-red-300 focus:border-red-400'
+                        : 'border-[#B2B2B2] hover:border-gray-400'
+                    }`}
             />
+            {error && (
+                <p id={`${inputId}-error`} className="mt-1.5 text-sm text-red-500" role="alert">
+                    {error}
+                </p>
+            )}
         </div>
     );
 };

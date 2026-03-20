@@ -41,7 +41,7 @@ const CreateTeamPage: React.FC = () => {
             <GeometricBackground />
             <Logo />
 
-            <div className="relative bg-white rounded-lg shadow-2xl p-10 w-full max-w-md">
+            <div className="relative bg-white rounded-xl shadow-2xl p-10 w-full max-w-md animate-pageEnter">
                 {!joinCode ? (
                     <>
                         <h1 className="text-3xl font-bold text-center mb-2 text-gray-800">Create Team</h1>
@@ -65,12 +65,12 @@ const CreateTeamPage: React.FC = () => {
                                     onChange={(e) => setDescription(e.target.value)}
                                     disabled={loading}
                                     rows={4}
-                                    className="w-full px-5 py-3 border-2 border-[#B2B2B2] rounded-[5px] focus:outline-none focus:ring-1 focus:ring-gray-400 transition-all disabled:opacity-50 disabled:cursor-not-allowed resize-none"
+                                    className="w-full px-5 py-3 border-2 border-[#B2B2B2] rounded-[5px] focus:outline-none focus:ring-2 focus:ring-gray-400 focus:ring-offset-1 focus:border-gray-400 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed resize-none hover:border-gray-400"
                                 />
                             </div>
 
-                            <Button type="submit" disabled={loading}>
-                                {loading ? 'Creating Team...' : 'Create Team'}
+                            <Button type="submit" disabled={loading} loading={loading}>
+                                Create Team
                             </Button>
                         </form>
 
@@ -79,13 +79,18 @@ const CreateTeamPage: React.FC = () => {
                         </Button>
 
                         <p className="text-center text-sm text-gray-600 mt-6">
-                            <Link to="/board" className="text-gray-800 font-semibold hover:underline">
+                            <Link to="/board" className="text-gray-800 font-semibold hover:underline transition-colors duration-150">
                                 Skip for now →
                             </Link>
                         </p>
                     </>
                 ) : (
-                    <>
+                    <div className="animate-pageEnter">
+                        <div className="flex items-center justify-center w-16 h-16 bg-green-100 rounded-full mx-auto mb-4">
+                            <svg className="w-8 h-8 text-green-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                                <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
+                            </svg>
+                        </div>
                         <h1 className="text-3xl font-bold text-center mb-2 text-gray-800">Team Created!</h1>
                         <p className="text-center text-gray-600 mb-6">Share this code with your team members</p>
 
@@ -100,8 +105,9 @@ const CreateTeamPage: React.FC = () => {
                                         navigator.clipboard.writeText(joinCode);
                                         toast.success('Code copied to clipboard!');
                                     }}
-                                    className="px-3 py-2 bg-gray-200 hover:bg-gray-300 rounded text-sm font-medium transition-colors"
+                                    className="px-3 py-2 bg-gray-200 hover:bg-gray-300 rounded-md text-sm font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gray-400 focus-visible:ring-offset-1"
                                     title="Copy code"
+                                    aria-label="Copy join code to clipboard"
                                 >
                                     📋
                                 </button>
@@ -116,11 +122,11 @@ const CreateTeamPage: React.FC = () => {
                         </Button>
 
                         <p className="text-center text-sm text-gray-600 mt-4">
-                            <Link to="/join-team" className="text-gray-800 font-semibold hover:underline">
+                            <Link to="/join-team" className="text-gray-800 font-semibold hover:underline transition-colors duration-150">
                                 Join Another Team
                             </Link>
                         </p>
-                    </>
+                    </div>
                 )}
             </div>
         </div>

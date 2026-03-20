@@ -94,13 +94,16 @@ const BoardPage: React.FC = () => {
             <div className="flex flex-1 overflow-hidden">
                 <Sidebar />
 
-                <main className="flex-1 p-8 overflow-y-auto">
+                <main className="flex-1 p-8 overflow-y-auto custom-scrollbar">
                     {teams === null ? (
                         <LoadingSpinner className="h-full" />
                     ) : !currentTeam ? (
-                        <div className="flex items-center justify-center h-full">
+                        <div className="flex flex-col items-center justify-center h-full animate-pageEnter">
+                            <svg className="w-16 h-16 text-gray-300 mb-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1}>
+                                <path strokeLinecap="round" strokeLinejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
+                            </svg>
                             <p className="text-gray-500 text-lg">
-                                Takım bulunamadı. Lütfen bir takım oluşturun veya katılın.
+                                No team found. Please create or join a team.
                             </p>
                         </div>
                     ) : (
